@@ -318,3 +318,46 @@ function filter(group){toolbar.querySelectorAll('button').forEach(b=>{b.classLis
 const shortcut=document.createElement('div');shortcut.className='libraryshortcut';shortcut.innerHTML='<div><b>Beyond overhead shots</b><p>Explore net play, sliced drops, split steps and six-point footwork.</p></div><button class="subtle">Browse all 13 guides ↗</button>';document.querySelector('.choose').after(shortcut);shortcut.querySelector('button').onclick=()=>{document.querySelector('[data-view="library"]').click();filter('All techniques')};
 document.querySelector('#more').addEventListener('click',()=>filter('All techniques'),true);
 const note=document.querySelector('#library>.smallprint');note.innerHTML='Additional techniques include instructions and manual video-review cues. Automated posture observations are available only for the three overhead shots.<br>References: <a href="https://shuttletime.ca/about/our-vineyard/" target="_blank" rel="noopener">Badminton Canada · Shuttle Time lessons</a> · <a href="https://www.badmintonbible.com/tactics/singles/deception/rearcourt" target="_blank" rel="noopener">Badminton Bible · rearcourt slicing and deception</a>. Practice counts are starting suggestions; adjust them to your ability and comfort.';
+
+/* Learning views: concise essentials or illustrated step-by-step guidance. */
+const modeToolbar=document.createElement('div');
+modeToolbar.className='learning-modes';
+modeToolbar.setAttribute('role','group');
+modeToolbar.setAttribute('aria-label','Choose a guide view');
+modeToolbar.innerHTML='<span class="mode-label">Guide format</span><button type="button" class="mode-button selected" data-mode="basic" aria-pressed="true">基础版 <small>Quick cues</small></button><button type="button" class="mode-button" data-mode="illustrated" aria-pressed="false">图文详解版 <small>Steps + diagrams</small></button><span class="mode-hint" aria-live="polite">A quick overview for practice.</span>';
+toolbar.before(modeToolbar);
+const guideCards=[...guides.querySelectorAll('.guide')];
+function guideEscape(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function cueIllustration(index){
+  const scenes=[
+    {name:'Move into position',person:'M74 103 L74 71 M74 79 L56 91 M74 79 L91 74 M74 103 L60 125 M74 103 L88 125',racket:'M91 74 L103 58 M100 54 Q109 49 114 57 L108 67',arrow:'M25 122 Q48 104 64 99',shuttle:[132,45]},
+    {name:'Prepare the swing',person:'M74 103 L74 71 M74 79 L55 67 M74 79 L91 56 M74 103 L60 125 M74 103 L88 125',racket:'M91 56 L104 36 M101 32 Q110 27 115 35 L109 45',arrow:'M54 53 Q72 37 91 45',shuttle:[136,35]},
+    {name:'Meet the shuttle',person:'M74 103 L74 71 M74 79 L55 67 M74 79 L98 39 M74 103 L60 125 M74 103 L88 125',racket:'M98 39 L108 22 M105 18 Q114 14 119 22 L113 30',arrow:'M93 50 Q112 37 126 34',shuttle:[132,31]},
+    {name:'Recover to ready',person:'M74 103 L74 71 M74 79 L56 86 M74 79 L91 79 M74 103 L60 125 M74 103 L88 125',racket:'M91 79 L103 64 M100 60 Q109 55 114 63 L108 73',arrow:'M111 110 Q91 128 68 116',shuttle:[136,48]}
+  ];
+  const scene=scenes[index%scenes.length];
+  return '<figure class="cue-figure"><svg viewBox="0 0 180 145" role="img" aria-label="'+guideEscape(scene.name)+' illustration"><path d="M12 126H168 M32 126V119 M148 126V119" stroke="#bdcbb5" stroke-width="2"/><path d="M25 122 Q48 104 64 99" fill="none" stroke="#8da66c" stroke-width="3" stroke-dasharray="4 4"/><path d="'+scene.arrow+'" fill="none" stroke="#537c49" stroke-width="3" stroke-linecap="round"/><path d="'+scene.person+'" fill="none" stroke="#254b3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="59" r="10" fill="#d9f28c" stroke="#254b3a" stroke-width="3"/><path d="'+scene.racket+'" fill="none" stroke="#9a7444" stroke-width="3" stroke-linecap="round"/><circle cx="'+scene.shuttle[0]+'" cy="'+scene.shuttle[1]+'" r="4" fill="#d59d45"/><path d="M128 27l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#d9f28c"/><text x="12" y="18" fill="#71826b" font-size="9" font-family="sans-serif">'+guideEscape(scene.name.toUpperCase())+'</text></svg><figcaption>Illustrative cue · use with the written steps</figcaption></figure>';
+}
+for(const card of guideCards){
+  const steps=[...card.querySelectorAll('.guidegrid > div')];
+  const basic=document.createElement('div'); basic.className='guidebasic';
+  const cues=steps.slice(0,3).map((step,i)=>{
+    const title=step.querySelector('b')?.textContent.replace(/^0\d\s*·\s*/,'')||'Practice cue '+(i+1);
+    const body=step.querySelector('p')?.textContent.trim()||'';
+    const first=body.split(/(?<=[.!?])\s+/)[0]||body;
+    return '<li><b>'+guideEscape(title)+'</b><span>'+guideEscape(first)+'</span></li>';
+  }).join('');
+  basic.innerHTML='<p class="basic-intro">Start with these key cues. Open the illustrated guide when you want more detail.</p><ol>'+cues+'</ol>';
+  const grid=card.querySelector('.guidegrid');
+  if(grid){card.insertBefore(basic,grid);grid.classList.add('illustrated-steps');steps.forEach((step,i)=>step.insertAdjacentHTML('afterbegin',cueIllustration(i)));}
+}
+function setGuideMode(mode){
+  const detailed=mode==='illustrated';
+  modeToolbar.querySelectorAll('.mode-button').forEach(button=>{const active=button.dataset.mode===mode;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
+  modeToolbar.querySelector('.mode-hint').textContent=detailed?'Illustrations are practice cues, not exact form measurements.':'A quick overview for practice.';
+  guideCards.forEach(card=>{const basic=card.querySelector('.guidebasic'),detail=card.querySelector('.illustrated-steps'),practice=card.querySelector('.practice');if(basic)basic.hidden=detailed;if(detail)detail.hidden=!detailed;if(practice)practice.hidden=!detailed;});
+  try{localStorage.setItem('shuttleGuideMode',mode);}catch{}
+}
+modeToolbar.querySelectorAll('.mode-button').forEach(button=>button.addEventListener('click',()=>setGuideMode(button.dataset.mode)));
+let savedGuideMode='basic';try{savedGuideMode=localStorage.getItem('shuttleGuideMode')==='illustrated'?'illustrated':'basic';}catch{}
+setGuideMode(savedGuideMode);
