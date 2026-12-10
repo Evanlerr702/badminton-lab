@@ -28,3 +28,18 @@
 .illustrated-steps>div>p{margin:0}
 .guidebasic[hidden],.illustrated-steps[hidden],.practice[hidden]{display:none!important}
 @media(max-width:800px){.guidebasic ol{grid-template-columns:1fr}.mode-hint{width:100%;margin-left:0}.illustrated-steps{grid-template-columns:1fr}}
+
+/* Direct camera recording and upload choices */
+.video-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.video-actions .primary,.video-actions .secondary{min-width:155px}
+.secondary{background:#fff;border:1px solid #cdd8c5;border-radius:7px;padding:11px 19px;color:#40563d;font-size:13px;font-weight:600}
+.secondary:hover{background:#f0f5e9}
+#empty small+small{margin-top:7px}
+.recording-ui{position:absolute;z-index:3;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;background:#fffff2;border:1px solid #e0e7da;border-radius:9px;box-shadow:0 4px 16px #183d3120;color:#314a3c;font-size:12px}
+.recording-ui[hidden]{display:none}
+.recording-ui>span{display:flex;align-items:center;gap:7px;margin-right:auto;font-weight:600}
+.recording-ui>span i{width:8px;height:8px;border-radius:50%;background:#d4483b;animation:record-pulse 1s infinite}
+.recording-ui>button{border:1px solid #dce3d8;border-radius:6px;background:#fff;padding:7px 10px;color:#40563d;font-size:12px}
+.recording-ui>button:first-of-type{background:#d9f58c;border-color:#d9f58c;font-weight:600}
+@keyframes record-pulse{50%{opacity:.35}}
+@media(max-width:540px){.video-actions{flex-direction:column}.video-actions button{width:100%}.recording-ui{left:7px;right:7px;top:7px}.recording-ui>span{width:100%}}
