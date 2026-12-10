@@ -43,3 +43,18 @@
 .recording-ui>button:first-of-type{background:#d9f58c;border-color:#d9f58c;font-weight:600}
 @keyframes record-pulse{50%{opacity:.35}}
 @media(max-width:540px){.video-actions{flex-direction:column}.video-actions button{width:100%}.recording-ui{left:7px;right:7px;top:7px}.recording-ui>span{width:100%}}
+
+/* Personal practice history stored in this browser */
+.history-summary{font-size:13px;color:#74816a;margin:0 0 16px}
+.history-list{display:grid;gap:14px}
+.history-card{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#fff;border:1px solid #e1e7dc;border-radius:12px;padding:20px 22px}
+.history-card h2{margin:7px 0;font-size:18px;color:#344d3d}
+.history-card p{margin:0;color:#829078;font-size:13px;line-height:1.7}
+.history-card-actions{display:flex;align-items:center;gap:12px}
+.history-card-actions .primary{white-space:nowrap}
+.history-empty{max-width:560px;text-align:center;margin:60px auto;background:#fff;border:1px solid #e1e7dc;border-radius:12px;padding:34px}
+.history-empty h2{font-size:19px}
+.history-empty p{font-size:14px;color:#839078;line-height:1.8}
+.history-empty[hidden]{display:none}
+.history-privacy{margin-top:20px}
+@media(max-width:650px){.history-card{align-items:flex-start;flex-direction:column}.history-card-actions{width:100%;justify-content:space-between}.history-empty{margin:28px auto;padding:25px}}
