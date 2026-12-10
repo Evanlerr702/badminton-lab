@@ -11,6 +11,7 @@ Our user wants to review their badminton movements and understand technique cues
 - Thirteen technique guides, including clears, drops, smashes, net shots, sliced drops, serves and footwork.
 - Switch between a concise basic view and an illustrated step-by-step view, with practice diagrams, common mistakes and suggestions.
 - Record a short video in the browser or upload one (up to 30 seconds and 100 MB); slow playback is included.
+- Save clips and analysis reviews in a personal history stored in the current browser using IndexedDB.
 - Single-frame pose detection using MediaPipe, a skeleton overlay and rule-based observations of arm position.
 - Responsive English interface.
 
@@ -41,7 +42,7 @@ Open http://127.0.0.1:4173 in a modern browser. No npm installation or API key i
 
 ## Limitations and validation status
 
-This is a learning prototype, not a validated coaching or scoring system. The app analyzes a user-selected frame; it does not automatically identify a stroke or evaluate a full swing. The three overhead-shot options currently share the same posture rules. Other techniques provide instructional guidance only.
+This is a learning prototype, not a validated coaching or scoring system. Saved practice history is local to the current browser and is not an authenticated account or cross-device sync. The app analyzes a user-selected frame; it does not automatically identify a stroke or evaluate a full swing. The three overhead-shot options currently share the same posture rules. Other techniques provide instructional guidance only.
 
 Two-dimensional measurements depend on camera angle and landmark visibility. The 140-degree elbow threshold is a heuristic, not a universal technical standard. Racket grip, racket face, contact timing, shuttle trajectory and shot quality require manual review. Real badminton footage and end-to-end model behavior still need validation.
 
