@@ -10,7 +10,7 @@ Our user wants to review their badminton movements and understand technique cues
 
 - Thirteen technique guides, including clears, drops, smashes, net shots, sliced drops, serves and footwork.
 - Switch between a concise basic view and an illustrated step-by-step view, with practice diagrams, common mistakes and suggestions.
-- Local video import (up to 30 seconds and 100 MB) and slow playback.
+- Record a short video in the browser or upload one (up to 30 seconds and 100 MB); slow playback is included.
 - Single-frame pose detection using MediaPipe, a skeleton overlay and rule-based observations of arm position.
 - Responsive English interface.
 
@@ -27,7 +27,7 @@ Open http://127.0.0.1:4173 in a modern browser. No npm installation or API key i
 ## Use
 
 1. Select a supported overhead shot and your racket hand.
-2. Import a short, single-person practice video.
+2. Record a clip with a supported camera or upload a short, single-person practice video.
 3. Pause at the suspected contact moment and analyze the frame.
 4. Review the observations alongside the technique guide.
 
