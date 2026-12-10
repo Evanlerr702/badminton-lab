@@ -5,3 +5,26 @@
 .brand>span{font-size:19px;letter-spacing:0;line-height:1.3}.brand small{font-size:10px;letter-spacing:1px}.brand>b{font-size:26px}.heading h1{line-height:1.25;letter-spacing:-.6px}.paneltitle{flex-wrap:wrap}.paneltitle>span{line-height:1.5}.hand{flex-wrap:wrap}.steps>span{line-height:1.7}.shot{min-width:0}.shot small{line-height:1.6}.videofooter{flex-wrap:wrap;gap:10px}.analysisbar{flex-wrap:wrap}.analysisbar #status{flex:1 1 180px}.analysisbar .primary{white-space:normal}.courtlegend{gap:12px;flex-wrap:wrap}.placeholderrow>span{text-align:right}.guideheading{flex-wrap:wrap}.guidegrid>div{min-width:0}.guidegrid b{line-height:1.7}.libraryshortcut{flex-wrap:wrap}.libraryshortcut button{white-space:normal}.reference li{font-size:14px}.reference>p,#results p{font-size:14px}.guidegrid p{font-size:16px}.practice p{font-size:16px}.nav{font-size:14px}.heading p{line-height:1.7}.stageTag{max-width:calc(100% - 28px)}#empty h3{line-height:1.5}#empty small{line-height:1.6}
 @media(max-width:800px){.brand>span{font-size:17px}.heading{flex-wrap:wrap}.heading h1{font-size:26px}.steps{gap:10px;flex-wrap:wrap}.steps em{width:12px}.subtle{margin-top:0}.rightcol{grid-template-columns:1fr}.guidegrid{grid-template-columns:1fr 1fr}}
 @media(max-width:540px){aside{flex-wrap:wrap;gap:5px}.brand{width:100%;padding-bottom:8px}.nav{font-size:14px}.steps{font-size:12px}.steps b{display:inline-block;padding:3px 6px}.steps em{display:none}.guidegrid{grid-template-columns:1fr}.heading h1{font-size:25px}.hand>span{display:block}.paneltitle h2{font-size:16px}.shot b{font-size:14px}.shot small{font-size:12px}.analysisbar{flex-direction:column}.analysisbar #status{flex:auto}.reference h2{font-size:24px}}
+
+/* Basic and illustrated guide modes */
+.learning-modes{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eaf0e6;border:1px solid #dce5d7;border-radius:10px;padding:12px;margin:0 0 14px}
+.mode-label{font-size:13px;font-weight:600;color:#52644e;margin-right:4px}
+.mode-button{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d7e0d1;border-radius:7px;padding:9px 13px;color:#52644e;font-size:14px}
+.mode-button.selected{background:#193e32;color:#eff8df;border-color:#193e32}
+.mode-button small{font-size:11px;opacity:.75}
+.mode-hint{font-size:12px;color:#78866f;margin-left:auto}
+.guidebasic{background:#f5f8f1;border:1px solid #e2eadb;border-radius:9px;padding:18px 20px;margin:14px 0}
+.basic-intro{font-size:14px;color:#718068;margin:0 0 11px;line-height:1.7}
+.guidebasic ol{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.guidebasic li{padding-left:3px;color:#405a38;font-size:13px;line-height:1.75}
+.guidebasic li b,.guidebasic li span{display:block}
+.guidebasic li span{color:#78856e;margin-top:4px}
+.illustrated-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.illustrated-steps>div{border:1px solid #e5eadf;border-radius:10px;padding:13px;background:#fff}
+.cue-figure{margin:0 0 10px;background:#f5f8f0;border-radius:8px;overflow:hidden}
+.cue-figure svg{display:block;width:100%;height:145px}
+.cue-figure figcaption{padding:6px 10px;font-size:10px;color:#849078;text-align:center}
+.illustrated-steps>div>b{display:block;margin:8px 0}
+.illustrated-steps>div>p{margin:0}
+.guidebasic[hidden],.illustrated-steps[hidden],.practice[hidden]{display:none!important}
+@media(max-width:800px){.guidebasic ol{grid-template-columns:1fr}.mode-hint{width:100%;margin-left:0}.illustrated-steps{grid-template-columns:1fr}}
