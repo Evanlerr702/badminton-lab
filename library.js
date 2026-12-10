@@ -1,20 +1,320 @@
 const extraGuides = [
- {id:'net',group:'网前技术',title:'网前小球 · 正反手放网',level:'基础',intro:'在网前轻触球，让球越网后尽快下落。先练稳定过网，再追求贴网。',labels:['准备上网','伸拍迎球','轻触过网','制动回位'],steps:['拍头举在身体前方，观察来球高度，用小步接近击球位置。','根据正反手调整握拍，以持拍侧脚跨步到位，在身前接球。','减少引拍幅度，放松手指，以稳定拍面轻送球托；不靠大臂猛挑。','跨步后保持平衡，推回并恢复准备姿势，观察对手再调整位置。'],errors:[['小球总是冒高','检查拍面是否过度朝上、手臂动作是否过大，先减小送拍幅度。'],['够到球却回不来','先用小步接近，再完成可控跨步，避免最后一步过大。']],drill:'搭档在网前手抛球，正反手各练 8 球。每球回到准备位置，记录稳定过网且落在前发球线以内的次数。',check:'回放时看拍头是否提前举起、触球是否在身前、跨步后能否稳定回位。拍面和落点需人工观察。'},
- {id:'spin',group:'网前技术',title:'网前搓球',level:'进阶',intro:'在放网稳定后，加入小幅切向触球，让球带翻滚过网。',labels:['提前到位','稳住拍面','小幅摩擦','观察效果'],steps:['选择较高、较靠近球网的来球，先完成到位。','手指放松，拍头伸向来球，避免在触球前大幅晃拍。','以很小的切向动作掠过球托，先试一种方向，不追求大幅甩腕。','收住多余动作并回位，观察球是否翻滚且能够稳定过网。'],errors:[['擦不到球托','先回到不加旋转的放网练习，再逐步加入轻微切向动作。'],['搓球下网','减少切削幅度，优先保证过网；位置太低时改用放网或挑球。']],drill:'用相同喂球交替练 1 次放网、1 次搓球，共 6 轮，对比两种触球幅度。',check:'旋转、拍面与触球位置无法由人体骨架确认，请慢放观察球托和拍头。'},
- {id:'lift',group:'网前技术',title:'正反手挑球',level:'基础',intro:'从网前把球送向对方后场，给自己恢复位置的时间。',labels:['判断高度','跨步伸拍','向前上方送球','恢复准备'],steps:['遇到低于网带、难以主动下压的球，准备挑向后场。','移到球旁，按正反手调整握拍，拍头到球的下方。','用连贯的前臂与手指动作向前上方送球，避免僵硬地只抬肩。','自然随挥，跨步腿推回，根据回球质量调整位置。'],errors:[['挑球只高不远','检查是否只向上抬拍，尝试增加向前的送拍分量。'],['挑球过平被截击','增加出球高度，并检查到位是否太晚。']],drill:'搭档交替喂正反手网前球，每侧 8 次；用后场目标区观察深度，不只统计过网。',check:'对照触球高度、拍头从下向上的路径与实际落点，骨架不测球的飞行轨迹。'},
- {id:'slice',group:'后场技术',title:'滑板吊球 · 切削吊球',level:'进阶',intro:'保留头顶击球的准备，用切削接触改变出球。各地“滑板”叫法有所差异，这里练习正手切削吊球。',labels:['统一准备','保持连贯','切削触球','验证球路'],steps:['先保证普通吊球稳定，再用相似的侧身与引拍准备，避免过早暴露意图。','到来球后方，在身前上方迎球；挥拍保持连贯，不靠突然刹停制造变化。','通过拍面朝向与掠过球托的接触改变出球，先小幅切削；不要单靠强拧手腕。','让随挥自然完成，观察越网高度、速度和落点；直线与斜线分开练。'],errors:[['切削过多导致下网','减小切削量，先恢复普通吊球的过网稳定性。'],['动作像吊球但球飞向边线外','固定一个目标区，分别调整拍面朝向与触球时机，不同时大改。']],drill:'同一喂球下交替打 1 个普通吊球、1 个切削吊球，共 6 轮。比较准备是否相似、落点是否可控。',check:'本项必须结合拍面、球托接触和落点复核，不能套用高远球的肘角阈值判断切削对错。'},
- {id:'drive',group:'中场与发球',title:'平抽挡',level:'基础',intro:'用短促动作应对中场快速平球，击球后及时把拍头收回。',labels:['举拍准备','小幅引拍','身前触球','快速还原'],steps:['重心保持可移动，拍头举在身前，握拍放松。','按来球方向切换正反手，小幅引拍，不将拍头大幅拉到身后。','在身前用前臂与手指的紧凑动作回球，避免一直握紧拍柄。','及时收回拍头，继续保持准备姿势。'],errors:[['第二拍总来不及','缩小引拍和随挥，先慢速连续对抽。'],['球路忽高忽低','观察触球时拍面是否稳定，先固定直线目标。']],drill:'与搭档半场慢速对抽，先争取连续 10 拍，再逐步加快；失去动作控制就降速。',check:'观察引拍长度、触球是否在身前和还原速度；连续节奏需要整段回放。'},
- {id:'serve',group:'中场与发球',title:'反手发小球',level:'基础',intro:'用紧凑可重复的动作，将球送入对角发球区的前部。',labels:['建立站姿','对准球托','短距离推送','举拍衔接'],steps:['选择舒适、稳定的站姿，先确定对角目标区。','反手握拍，以拇指辅助控制拍面，将球托置于拍前。','做短而连贯的向前推送，减少多余引拍，优先练出一致的出球。','完成发球后举拍，准备下一拍。'],errors:[['发球常冒高','检查拍面角度与推送力度，减少向上挑的动作。'],['落点左右不稳','固定准备位置，让拍面始终对准同一目标再练。']],drill:'在对角发球区摆出目标区，练 10 球，记录落入目标的次数；稳定后再缩小目标。',check:'本指南讲解动作控制，不自动判罚发球；比赛合法性应按所参加赛事的现行规则复核。'},
- {id:'split',group:'步伐训练',title:'启动步 · 分腿垫步',level:'基础',intro:'用轻、小的预备动作衔接方向判断，重点是启动时机而非跳高。',labels:['保持准备','跟随触球时机','落地蹬出','恢复观察'],steps:['双脚自然分开，膝髋适度放松，拍头保持在身前。','结合对手挥拍做轻微预备跳，落地时机贴近对手触球后的方向判断。','确认方向后，从稳定落地衔接蹬地移动，不落地后再停顿一次。','完成一次移动后回到合适的准备位置，准备新的判断。'],errors:[['跳得很高却启动慢','降低跳起幅度，练轻落地后立即移动。'],['总是猜错方向','先让搭档做明显左右提示，建立看清再蹬出的节奏。']],drill:'搭档随机指左右方向，以慢速练 20 秒，休息后再做一轮；每次都完成落地与第一步的衔接。',check:'需要连续视频确认提示、落地和蹬出时机；单帧无法评价启动节奏。'},
- {id:'lunge',group:'步伐训练',title:'上网跨步与回位',level:'基础',intro:'先移动接近球，再用可控的最后一步完成触球和制动。',labels:['启动接近','持拍脚跨出','平衡触球','推回还原'],steps:['从准备位置启动，以小步接近网前方向，避免一开始就跨大步。','通常以持拍侧脚完成最后跨步，脚尖朝移动方向，膝盖跟随脚的方向。','保持躯干可控，伸拍在身前完成模拟触球，不用整个身体向前扑。','跨步腿推地并回收，继续小步调整到下一次准备位置。'],errors:[['跨出去停不住','减小末步距离，降低速度，先练稳住再推回。'],['只把拍伸出去，脚没有到位','把接近步与伸拍结合练习，避免一直用腰部前探补距离。']],drill:'左右网前各做 6 次慢速往返，每次在跨步末端短暂停稳后推回，熟练后取消停顿。',check:'拍摄须包含双脚，回放观察脚尖与膝盖方向、制动和第一步回收。'},
- {id:'rearfoot',group:'步伐训练',title:'后场移动 · 并步与交叉步',level:'基础',intro:'用侧身移动到来球后方，给挥拍留出空间。',labels:['转身判断','侧向移动','微调击球','恢复平衡'],steps:['判断后场方向，先转成侧身，避免始终正对球网倒着跑。','按距离选并步或交叉步，先慢速学习脚步衔接，避免双脚互相绊住。','接近目标后用小步调整，不让球落到身体后方才仓促挥拍。','模拟挥拍后恢复平衡，再向合适的准备位置移动。'],errors:[['越退身体越仰','提前侧身，减少最后一刻用后仰补距离。'],['脚步乱、挥拍赶','先不挥拍完成路线，再加入模拟击球。']],drill:'从准备点分别移向两个后场角，每侧 6 次；每次到位后模拟挥拍并完整回位。',check:'连续观察是否先转身、到位后是否仍被迫后退；不要用单个膝角判断步法质量。'},
- {id:'six',group:'步伐训练',title:'六点步伐 · 全场串联',level:'进阶',intro:'串联网前、中场和后场的移动，把“到位—击球—回位”练成连贯过程。',labels:['设定路线','移动到位','模拟击球','回位再启动'],steps:['标出左右网前、左右中场和左右后场六个目标，从适合自己的准备点出发。','按顺序练每个方向，前场接近后跨步，中场侧向调整，后场先侧身移动。','每个目标都完成一个对应的模拟击球动作，不能只跑到位置就折返。','恢复到能覆盖下一球的位置，再开始下一次启动；熟练后让搭档随机报点。'],errors:[['跑得很快但动作散','先减少方向与速度，要求每次挥拍后能稳定回位。'],['不看提示就提前跑','从固定路线改成随机报点，练反应而非背路线。']],drill:'初练用舒适速度做 1 个六点循环，休息至呼吸平稳后再做；稳定后增加循环，不先追求速度。',check:'从后方斜角拍到全场和双脚，复核到位、模拟触球与回位是否完整。'}
+  {
+    "id": "net",
+    "group": "Net play",
+    "title": "Forehand & backhand net shots",
+    "level": "Foundation",
+    "intro": "Use a gentle touch near the net so the shuttle drops soon after crossing. Build consistency before trying to play tighter shots.",
+    "labels": [
+      "Approach the net",
+      "Reach to the shuttle",
+      "Touch over the net",
+      "Balance and recover"
+    ],
+    "steps": [
+      "Keep the racket head in front, read the shuttle height and approach with small steps.",
+      "Adjust your grip for forehand or backhand. Lunge with the racket-side foot and meet the shuttle in front.",
+      "Use a small preparation and relaxed fingers to guide the cork with a stable racket face. Avoid a large upward arm swing.",
+      "Stay balanced after the lunge, push back into a ready position and adjust as you read your opponent."
+    ],
+    "errors": [
+      [
+        "The shuttle pops up",
+        "Check whether the racket face is too open or the arm movement too large. Reduce the pushing motion first."
+      ],
+      [
+        "You reach the shuttle but cannot recover",
+        "Move closer with small steps before a controlled lunge. Avoid an oversized final step."
+      ]
+    ],
+    "drill": "Ask a partner to hand-feed 8 shuttles on each side. Recover after every shot and count controlled returns landing between the net and short service line.",
+    "check": "Look for an early racket preparation, contact in front and a balanced recovery. Review racket face and landing point manually."
+  },
+  {
+    "id": "spin",
+    "group": "Net play",
+    "title": "Spinning net shot",
+    "level": "Progression",
+    "intro": "Once basic net shots are consistent, add a small brushing contact to make the shuttle tumble over the net.",
+    "labels": [
+      "Arrive early",
+      "Set the racket face",
+      "Brush gently",
+      "Review the result"
+    ],
+    "steps": [
+      "Choose a relatively high shuttle close to the net and get into position first.",
+      "Keep your fingers relaxed and extend the racket toward the shuttle without a large pre-contact movement.",
+      "Brush across the cork with a very small tangential action. Practice one direction first rather than a large wrist flick.",
+      "Finish with minimal extra movement and recover. Check whether the shuttle tumbles while still clearing the net reliably."
+    ],
+    "errors": [
+      [
+        "You miss the cork",
+        "Return to a simple net shot, then gradually add a small brushing action."
+      ],
+      [
+        "The shuttle goes into the net",
+        "Reduce the slice and prioritize clearance. Use a simple net shot or lift when contact is too low."
+      ]
+    ],
+    "drill": "With the same feed, alternate one simple net shot and one spinning net shot for 6 rounds. Compare the size of the contact action.",
+    "check": "A body skeleton cannot confirm spin, racket face or contact location. Slow down the clip and inspect the cork and racket head."
+  },
+  {
+    "id": "lift",
+    "group": "Net play",
+    "title": "Forehand & backhand lifts",
+    "level": "Foundation",
+    "intro": "Send the shuttle from the net toward the opponent’s rear court to gain time to recover.",
+    "labels": [
+      "Read the height",
+      "Lunge and reach",
+      "Send forward and up",
+      "Recover your position"
+    ],
+    "steps": [
+      "Prepare to lift when the shuttle is below net height and difficult to attack downward.",
+      "Move beside the shuttle, adjust your grip and position the racket head underneath it.",
+      "Coordinate forearm and finger action to send the shuttle forward and upward. Avoid simply lifting a stiff shoulder.",
+      "Follow through naturally, push back from the lunge and adjust your position to the quality of your return."
+    ],
+    "errors": [
+      [
+        "The lift is high but short",
+        "Check whether you are only lifting upward. Add a controlled forward component."
+      ],
+      [
+        "A flat lift gets intercepted",
+        "Increase the flight height and review whether you arrived late."
+      ]
+    ],
+    "drill": "Have a partner alternate forehand and backhand feeds, 8 on each side. Use a rear-court target to assess depth, not just net clearance.",
+    "check": "Review contact height, the upward racket path and the landing point together. The skeleton does not track shuttle flight."
+  },
+  {
+    "id": "slice",
+    "group": "Rear court",
+    "title": "Forehand sliced drop",
+    "level": "Progression",
+    "intro": "Keep an overhead preparation and use a glancing contact to change the shot. This guide covers the forehand sliced drop; regional names and variations differ.",
+    "labels": [
+      "Keep the same setup",
+      "Swing smoothly",
+      "Slice at contact",
+      "Check the flight"
+    ],
+    "steps": [
+      "Build a reliable ordinary drop first. Use a similar side-on preparation so you do not reveal the shot too early.",
+      "Move behind the incoming shuttle and meet it above and in front. Keep the swing flowing rather than suddenly stopping it.",
+      "Adjust the racket face and brush across the cork to change the return. Begin with a small amount of slice, without forcing the wrist to twist.",
+      "Complete the follow-through naturally. Watch clearance, speed and landing point, practicing straight and cross-court targets separately."
+    ],
+    "errors": [
+      [
+        "Too much slice sends the shuttle into the net",
+        "Reduce the slice and restore the reliable clearance of your ordinary drop."
+      ],
+      [
+        "The drop travels outside the sideline",
+        "Use one fixed target. Adjust racket-face direction and contact timing separately rather than changing both at once."
+      ]
+    ],
+    "drill": "From the same feed, alternate one ordinary drop and one sliced drop for 6 rounds. Compare preparation similarity and landing control.",
+    "check": "Review the racket face, cork contact and landing point. The elbow-angle threshold used for overhead posture cannot judge whether a slice is correct."
+  },
+  {
+    "id": "drive",
+    "group": "Midcourt & serving",
+    "title": "Drives & compact returns",
+    "level": "Foundation",
+    "intro": "Use short actions for fast, flat midcourt exchanges and bring the racket back promptly after contact.",
+    "labels": [
+      "Hold the racket ready",
+      "Prepare compactly",
+      "Contact in front",
+      "Reset quickly"
+    ],
+    "steps": [
+      "Stay ready to move with the racket head in front and a relaxed grip.",
+      "Switch between forehand and backhand as needed. Keep the backswing small instead of pulling the racket far behind you.",
+      "Return the shuttle in front with compact forearm and finger action. Avoid gripping tightly throughout the exchange.",
+      "Bring the racket head back promptly and keep your ready position."
+    ],
+    "errors": [
+      [
+        "You are late for the next shot",
+        "Shorten both preparation and follow-through. Begin with slower continuous exchanges."
+      ],
+      [
+        "The flight height varies",
+        "Check racket-face stability at contact and start with a fixed straight target."
+      ]
+    ],
+    "drill": "Drive slowly with a partner on half a court. Aim for 10 continuous shots before increasing speed. Slow down again if control breaks down.",
+    "check": "Review backswing length, contact in front and recovery speed. Rhythm requires watching the full sequence."
+  },
+  {
+    "id": "serve",
+    "group": "Midcourt & serving",
+    "title": "Backhand short serve",
+    "level": "Foundation",
+    "intro": "Use a compact, repeatable action to place the shuttle near the front of the diagonally opposite service court.",
+    "labels": [
+      "Set your stance",
+      "Line up the cork",
+      "Push smoothly",
+      "Prepare for the return"
+    ],
+    "steps": [
+      "Choose a comfortable, stable stance and identify your diagonal target.",
+      "Use a backhand grip with the thumb helping control the face. Hold the cork in front of the racket.",
+      "Make a short, continuous forward push with minimal backswing. Prioritize repeatable contact.",
+      "Raise your racket after serving and prepare for the next shot."
+    ],
+    "errors": [
+      [
+        "The serve pops up",
+        "Review racket-face angle and pushing force. Reduce the upward lifting action."
+      ],
+      [
+        "The landing direction varies",
+        "Keep your starting position consistent and practice toward one target."
+      ]
+    ],
+    "drill": "Mark a target in the diagonal service court and serve 10 shuttles. Count those landing in the target, then reduce its size as control improves.",
+    "check": "This guide covers movement control and does not judge service faults. Check legality against the current rules of your competition."
+  },
+  {
+    "id": "split",
+    "group": "Footwork",
+    "title": "The split step",
+    "level": "Foundation",
+    "intro": "Use a light preparation step to connect reading the shot with moving. Timing matters more than jump height.",
+    "labels": [
+      "Stay ready",
+      "Time the preparation",
+      "Land and push off",
+      "Reset and read"
+    ],
+    "steps": [
+      "Keep your feet comfortably apart, knees and hips relaxed and racket in front.",
+      "Make a small preparatory hop around the opponent’s stroke, timing your landing to read the direction near contact.",
+      "Once the direction is clear, move from a stable landing into the push-off without an extra pause.",
+      "After moving, return to a suitable ready position and prepare for the next decision."
+    ],
+    "errors": [
+      [
+        "A high jump makes your start slow",
+        "Reduce the height and practice moving immediately after a light landing."
+      ],
+      [
+        "You keep guessing the wrong direction",
+        "Have a partner give clear left or right cues first. Establish a read-then-push rhythm."
+      ]
+    ],
+    "drill": "Have a partner point randomly left or right. Practice slowly for 20 seconds, rest and repeat. Connect each landing to the first step.",
+    "check": "Use continuous video to compare the cue, landing and push-off. A single frame cannot evaluate timing."
+  },
+  {
+    "id": "lunge",
+    "group": "Footwork",
+    "title": "Net lunge & recovery",
+    "level": "Foundation",
+    "intro": "Move close to the shuttle first, then use a controlled final step to reach and decelerate.",
+    "labels": [
+      "Start and approach",
+      "Step with the racket foot",
+      "Contact in balance",
+      "Push back and reset"
+    ],
+    "steps": [
+      "Start from a ready position and approach the net with small steps. Avoid beginning with one huge stride.",
+      "Usually finish with the racket-side foot. Point the foot toward the movement and let the knee follow that direction.",
+      "Keep the torso controlled and reach the racket in front for a shadow contact instead of throwing your whole body forward.",
+      "Push off the lunging leg and bring it back, then use small adjustments to regain a ready position."
+    ],
+    "errors": [
+      [
+        "You cannot stop the lunge",
+        "Shorten the final step and slow down. Practice stabilizing before pushing back."
+      ],
+      [
+        "Your racket reaches but your feet stay behind",
+        "Coordinate approach steps with the reach instead of leaning farther forward from the waist."
+      ]
+    ],
+    "drill": "Make 6 slow trips to each front corner. Pause briefly in a balanced lunge before pushing back; remove the pause as control improves.",
+    "check": "Keep both feet in frame. Review foot and knee direction, deceleration and the first recovery step."
+  },
+  {
+    "id": "rearfoot",
+    "group": "Footwork",
+    "title": "Rear-court chasse & crossover steps",
+    "level": "Foundation",
+    "intro": "Move side-on behind the incoming shuttle to create space for your swing.",
+    "labels": [
+      "Turn and read",
+      "Move side-on",
+      "Adjust for contact",
+      "Regain balance"
+    ],
+    "steps": [
+      "Read the rear-court direction and turn side-on early. Avoid running backward while facing the net throughout.",
+      "Choose chasse or crossover steps according to distance. Learn the sequence slowly and avoid tangling your feet.",
+      "Use small adjustments near the target rather than waiting until the shuttle is behind you to swing.",
+      "After the shadow stroke, regain balance and move toward a suitable ready position."
+    ],
+    "errors": [
+      [
+        "You lean farther backward as you move",
+        "Turn side-on earlier so you do not need a last-second backward lean."
+      ],
+      [
+        "Footwork becomes tangled and the swing rushed",
+        "Practice the route without a swing first, then add shadow contact."
+      ]
+    ],
+    "drill": "Move from your ready point to each rear corner 6 times. Include a shadow stroke and a complete recovery on every trip.",
+    "check": "Watch the sequence to see whether you turn early and are still retreating at contact. One knee angle cannot judge footwork quality."
+  },
+  {
+    "id": "six",
+    "group": "Footwork",
+    "title": "Six-point footwork",
+    "level": "Progression",
+    "intro": "Connect movement to the front, middle and rear court into a complete arrive–contact–recover sequence.",
+    "labels": [
+      "Set the route",
+      "Move into position",
+      "Shadow the shot",
+      "Recover and restart"
+    ],
+    "steps": [
+      "Mark left and right targets in the front, middle and rear court. Begin from a suitable ready position.",
+      "Practice each direction in order: approach and lunge at the front, adjust laterally in midcourt and turn side-on for the rear.",
+      "Complete a matching shadow stroke at each target. Do not just run to the spot and turn back.",
+      "Recover to a position that covers the next shot before restarting. Progress to random calls from a partner."
+    ],
+    "errors": [
+      [
+        "You move fast but lose control",
+        "Reduce the speed and number of directions. Require a balanced recovery after each swing."
+      ],
+      [
+        "You start before reading the cue",
+        "Switch from a fixed route to random target calls to train reactions rather than memorization."
+      ]
+    ],
+    "drill": "Begin with one six-point circuit at a comfortable pace. Rest until breathing settles, then repeat. Add circuits after gaining control rather than chasing speed first.",
+    "check": "Film from a rear diagonal angle with the court and both feet visible. Check the full arrival, shadow contact and recovery sequence."
+  }
 ];
 const guides=document.querySelector('#guides');
-guides.querySelectorAll('.guide').forEach(card=>{card.dataset.group='后场技术';});
-for(const d of extraGuides){const card=document.createElement('article');card.className='guide';card.id='guide-'+d.id;card.dataset.group=d.group;card.innerHTML=`<div class="guideheading"><span class="eyebrow">${d.group}</span><span class="guidelevel">${d.level} · 对照指导</span></div><h2>${d.title}</h2><p class="guideintro">${d.intro}</p><div class="guidegrid">${d.steps.map((t,i)=>`<div><b>0${i+1} · ${d.labels[i]}</b><p>${t}</p></div>`).join('')}</div><details class="practice"><summary>常见问题与练习方法</summary><div class="mistakes">${d.errors.map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div><div class="drill"><b>带到球场练一练</b><p>${d.drill}</p></div><p class="reviewnote"><b>视频复核：</b>${d.check}</p></details>`;guides.append(card)}
-const toolbar=document.createElement('div');toolbar.className='guidefilters';toolbar.setAttribute('aria-label','筛选动作分类');toolbar.innerHTML=['全部动作','网前技术','步伐训练','后场技术','中场与发球'].map((g,i)=>`<button class="filter ${i===0?'selected':''}" aria-pressed="${i===0}" data-group="${g}">${g}</button>`).join('')+'<span id="guideCount" aria-live="polite">13 项指导</span>';guides.before(toolbar);
-function filter(group){toolbar.querySelectorAll('button').forEach(b=>{b.classList.toggle('selected',b.dataset.group===group);b.setAttribute('aria-pressed',String(b.dataset.group===group))});let count=0;guides.querySelectorAll('.guide').forEach(card=>{card.hidden=group!=='全部动作'&&card.dataset.group!==group;if(!card.hidden)count++});document.querySelector('#guideCount').textContent=count+' 项指导'}toolbar.querySelectorAll('button').forEach(b=>b.onclick=()=>filter(b.dataset.group));
-const shortcut=document.createElement('div');shortcut.className='libraryshortcut';shortcut.innerHTML='<div><b>不止后场三拍</b><p>网前小球、滑板吊球、启动与六点步伐，还有更多专项指导。</p></div><button class="subtle">浏览 13 项动作指南 ↗</button>';document.querySelector('.choose').after(shortcut);shortcut.querySelector('button').onclick=()=>{document.querySelector('[data-view="library"]').click();filter('全部动作')};
-document.querySelector('#more').addEventListener('click',()=>filter('全部动作'),true);
-const note=document.querySelector('#library>.smallprint');note.innerHTML='新动作提供分解指导与人工视频复核要点；自动姿态提示仍仅针对原有三种后场动作。<br>参考：<a href="https://shuttletime.ca/about/our-vineyard/" target="_blank" rel="noopener">Badminton Canada · Shuttle Time 教学课程</a> · <a href="https://www.badmintonbible.com/tactics/singles/deception/rearcourt" target="_blank" rel="noopener">Badminton Bible · 后场切削与变化</a>。练习组数为本 App 的入门建议，可按自身状态调整。';
+guides.querySelectorAll('.guide').forEach(card=>{card.dataset.group='Rear court';});
+for(const d of extraGuides){const card=document.createElement('article');card.className='guide';card.id='guide-'+d.id;card.dataset.group=d.group;card.innerHTML=`<div class="guideheading"><span class="eyebrow">${d.group}</span><span class="guidelevel">${d.level} · Technique guide</span></div><h2>${d.title}</h2><p class="guideintro">${d.intro}</p><div class="guidegrid">${d.steps.map((t,i)=>`<div><b>0${i+1} · ${d.labels[i]}</b><p>${t}</p></div>`).join('')}</div><details class="practice"><summary>Common mistakes & practice</summary><div class="mistakes">${d.errors.map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div><div class="drill"><b>Try it on court</b><p>${d.drill}</p></div><p class="reviewnote"><b>Video review: </b>${d.check}</p></details>`;guides.append(card)}
+const toolbar=document.createElement('div');toolbar.className='guidefilters';toolbar.setAttribute('aria-label','Filter technique categories');toolbar.innerHTML=['All techniques','Net play','Footwork','Rear court','Midcourt & serving'].map((g,i)=>`<button class="filter ${i===0?'selected':''}" aria-pressed="${i===0}" data-group="${g}">${g}</button>`).join('')+'<span id="guideCount" aria-live="polite">13 guides</span>';guides.before(toolbar);
+function filter(group){toolbar.querySelectorAll('button').forEach(b=>{b.classList.toggle('selected',b.dataset.group===group);b.setAttribute('aria-pressed',String(b.dataset.group===group))});let count=0;guides.querySelectorAll('.guide').forEach(card=>{card.hidden=group!=='All techniques'&&card.dataset.group!==group;if(!card.hidden)count++});document.querySelector('#guideCount').textContent=count+' guides'}toolbar.querySelectorAll('button').forEach(b=>b.onclick=()=>filter(b.dataset.group));
+const shortcut=document.createElement('div');shortcut.className='libraryshortcut';shortcut.innerHTML='<div><b>Beyond overhead shots</b><p>Explore net play, sliced drops, split steps and six-point footwork.</p></div><button class="subtle">Browse all 13 guides ↗</button>';document.querySelector('.choose').after(shortcut);shortcut.querySelector('button').onclick=()=>{document.querySelector('[data-view="library"]').click();filter('All techniques')};
+document.querySelector('#more').addEventListener('click',()=>filter('All techniques'),true);
+const note=document.querySelector('#library>.smallprint');note.innerHTML='Additional techniques include instructions and manual video-review cues. Automated posture observations are available only for the three overhead shots.<br>References: <a href="https://shuttletime.ca/about/our-vineyard/" target="_blank" rel="noopener">Badminton Canada · Shuttle Time lessons</a> · <a href="https://www.badmintonbible.com/tactics/singles/deception/rearcourt" target="_blank" rel="noopener">Badminton Bible · rearcourt slicing and deception</a>. Practice counts are starting suggestions; adjust them to your ability and comfort.';

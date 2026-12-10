@@ -1,6 +1,6 @@
-# 羽序 · Shuttle Lab
+# Shuttle Lab
 
-A Chinese-language badminton technique learning web app, built with HTML, CSS and JavaScript as a final-project prototype.
+A English-language badminton technique learning web app, built with HTML, CSS and JavaScript as a final-project prototype.
 
 ## Problem statement
 
@@ -12,7 +12,7 @@ Our user wants to review their badminton movements and understand technique cues
 - Category filters, step-by-step instructions, common mistakes and practice suggestions.
 - Local video import (up to 30 seconds and 100 MB) and slow playback.
 - Single-frame pose detection using MediaPipe, a skeleton overlay and rule-based observations of arm position.
-- Responsive Chinese interface.
+- Responsive English interface.
 
 ## Run locally
 
