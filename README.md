@@ -9,7 +9,7 @@ Our user wants to review their badminton movements and understand technique cues
 ## Features
 
 - Thirteen technique guides, including clears, drops, smashes, net shots, sliced drops, serves and footwork.
-- Category filters, step-by-step instructions, common mistakes and practice suggestions.
+- Switch between a concise basic view and an illustrated step-by-step view, with practice diagrams, common mistakes and suggestions.
 - Local video import (up to 30 seconds and 100 MB) and slow playback.
 - Single-frame pose detection using MediaPipe, a skeleton overlay and rule-based observations of arm position.
 - Responsive English interface.
