@@ -324,7 +324,7 @@ const modeToolbar=document.createElement('div');
 modeToolbar.className='learning-modes';
 modeToolbar.setAttribute('role','group');
 modeToolbar.setAttribute('aria-label','Choose a guide view');
-modeToolbar.innerHTML='<span class="mode-label">Guide format</span><button type="button" class="mode-button selected" data-mode="basic" aria-pressed="true">基础版 <small>Quick cues</small></button><button type="button" class="mode-button" data-mode="illustrated" aria-pressed="false">图文详解版 <small>Steps + diagrams</small></button><span class="mode-hint" aria-live="polite">A quick overview for practice.</span>';
+modeToolbar.innerHTML='<span class="mode-label">Guide format</span><button type="button" class="mode-button selected" data-mode="basic" aria-pressed="true">Basic <small>Quick cues</small></button><button type="button" class="mode-button" data-mode="illustrated" aria-pressed="false">Illustrated Guide <small>Steps + diagrams</small></button><span class="mode-hint" aria-live="polite">A quick overview for practice.</span>';
 toolbar.before(modeToolbar);
 const guideCards=[...guides.querySelectorAll('.guide')];
 function guideEscape(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
