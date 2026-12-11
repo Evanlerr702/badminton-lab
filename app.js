@@ -114,10 +114,10 @@ function showTourStep(){
   const step=tourSteps[tourIndex];
   if(tourIndex<=2&&$('#analysis').hidden)view('analysis');
   if(tourIndex===3&&$('#library').hidden)view('library');
-  if(tourIndex===4){profilePopover.hidden=false;profileButton.setAttribute('aria-expanded','true')}
+  if(tourIndex===4){profilePopover.hidden=false;profileButton.setAttribute('aria-expanded','true');window.scrollTo({top:0,behavior:'auto'})}
   else if(tourIndex<4){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}
   const target=step.target?document.querySelector(step.target):null;activeTourTarget=target;
-  if(target){target.classList.add('tour-focus');target.scrollIntoView({behavior:'auto',block:tourIndex===4?'center':'start',inline:'nearest'})}
+  if(target){target.classList.add('tour-focus');if(tourIndex!==4)target.scrollIntoView({behavior:'auto',block:'start',inline:'nearest'})}
   updateTourShade();
   $('#tourTitle').textContent=step.title;$('#tourText').textContent=step.text;
   $('#tourProgress').textContent='GETTING STARTED · '+(tourIndex+1)+' OF '+tourSteps.length;
