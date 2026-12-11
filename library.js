@@ -401,7 +401,7 @@ for(const card of guideCards){
   }).join('');
   basic.innerHTML='<p class="basic-intro">Start with these key cues. Open the illustrated guide when you want more detail.</p><ol>'+cues+'</ol>';
   const grid=card.querySelector('.guidegrid');
-  if(grid){card.insertBefore(basic,grid);grid.classList.add('illustrated-steps');steps.forEach((step,i)=>step.insertAdjacentHTML('afterbegin',cueIllustration(i,card.id,step.querySelector('b')?.textContent.replace(/^0\\d\\s*·\\s*/,''))));}
+  if(grid){card.insertBefore(basic,grid);grid.classList.add('illustrated-steps');steps.forEach((step,i)=>step.insertAdjacentHTML('afterbegin',cueIllustration(i,card.id,step.querySelector('b')?.textContent.replace(/^0\d\s*·\s*/,''))));}
 }
 function setGuideMode(mode){
   const detailed=mode==='illustrated';
