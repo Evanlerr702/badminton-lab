@@ -147,3 +147,13 @@ body.sidebar-collapsed .sidebar-toggle{align-self:center}
 .tour-actions{margin-top:12px}
 .tour-focus{position:relative!important;z-index:auto!important;scroll-margin-top:110px;outline:3px solid #d9f58c!important;outline-offset:4px!important;border-radius:8px;box-shadow:0 0 0 5px #173e30!important}
 @media(max-height:520px){#onboarding{padding:8px}.tour-card{max-height:38vh;padding:11px 14px}.tour-card h2{font-size:18px;margin:7px 0 4px}.tour-actions{margin-top:8px}}
+
+/* Spotlight cut-out: leave the current walkthrough target bright. */
+#onboarding{background:transparent}
+#onboarding .tour-shade{position:fixed;inset:0;z-index:0;pointer-events:none}
+#tourShade>div{position:fixed;background:#10251db8}
+#tourShadeTop{inset:0}
+#tourShadeLeft,#tourShadeRight,#tourShadeBottom{display:none}
+#tourShade.has-spotlight #tourShadeTop,#tourShade.has-spotlight #tourShadeLeft,#tourShade.has-spotlight #tourShadeRight,#tourShade.has-spotlight #tourShadeBottom{display:block}
+.tour-card{z-index:2}
+.tour-focus{position:relative!important;z-index:auto!important}
