@@ -157,3 +157,5 @@ body.sidebar-collapsed .sidebar-toggle{align-self:center}
 #tourShade.has-spotlight #tourShadeTop,#tourShade.has-spotlight #tourShadeLeft,#tourShade.has-spotlight #tourShadeRight,#tourShade.has-spotlight #tourShadeBottom{display:block}
 .tour-card{z-index:2}
 .tour-focus{position:relative!important;z-index:auto!important}
+
+#profilePopover.tour-focus{position:absolute!important}
