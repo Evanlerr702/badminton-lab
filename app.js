@@ -82,7 +82,7 @@ function applyProfileName(value){
 try{applyProfileName(localStorage.getItem('shuttleLocalProfileName')||'Badminton player')}catch{}
 profileButton.onclick=()=>{const opening=profilePopover.hidden;profilePopover.hidden=!opening;profileButton.setAttribute('aria-expanded',String(opening));if(opening)profileInput.focus()};
 $('#saveProfileName').onclick=()=>{applyProfileName(profileInput.value);profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')};
-$('#openHistory').onclick=()=>{profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');view('history')};
+$('#openHistory').onclick=()=>{profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');view('history')};\n$('#replayTour').onclick=()=>{profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');startTour()};
 document.addEventListener('click',event=>{if(!$('#profileMenu').contains(event.target)){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}});
 
 const tourSteps=[
