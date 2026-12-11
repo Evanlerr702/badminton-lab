@@ -174,3 +174,5 @@ body.sidebar-collapsed .sidebar-toggle{align-self:center}
 #guidePicker{appearance:none;min-width:260px;max-width:min(420px,52vw);padding:10px 38px 10px 12px;border:1px solid #cfdcc8;border-radius:7px;background:#f9fbf6;color:#344b39;font:inherit;font-size:13px;cursor:pointer}
 .select-chevron{position:absolute;right:13px;pointer-events:none;color:#62755d;font-size:16px}
 @media(max-width:650px){.guide-picker-row{align-items:stretch;flex-direction:column;gap:12px;padding:14px}.guide-select-label{align-items:stretch;flex-direction:column;gap:6px}#guidePicker{max-width:none;width:100%}.select-chevron{top:31px}}
+
+#profilePopover.tour-focus{position:absolute!important;z-index:1100!important;background:#fff!important}
