@@ -355,15 +355,40 @@ modeToolbar.innerHTML='<span class="mode-label">Guide format</span><button type=
 toolbar.before(modeToolbar);
 const guideCards=[...guides.querySelectorAll('.guide')];
 function guideEscape(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function cueIllustration(index){
-  const scenes=[
-    {name:'Move into position',person:'M74 103 L74 71 M74 79 L56 91 M74 79 L91 74 M74 103 L60 125 M74 103 L88 125',racket:'M91 74 L103 58 M100 54 Q109 49 114 57 L108 67',arrow:'M25 122 Q48 104 64 99',shuttle:[132,45]},
-    {name:'Prepare the swing',person:'M74 103 L74 71 M74 79 L55 67 M74 79 L91 56 M74 103 L60 125 M74 103 L88 125',racket:'M91 56 L104 36 M101 32 Q110 27 115 35 L109 45',arrow:'M54 53 Q72 37 91 45',shuttle:[136,35]},
-    {name:'Meet the shuttle',person:'M74 103 L74 71 M74 79 L55 67 M74 79 L98 39 M74 103 L60 125 M74 103 L88 125',racket:'M98 39 L108 22 M105 18 Q114 14 119 22 L113 30',arrow:'M93 50 Q112 37 126 34',shuttle:[132,31]},
-    {name:'Recover to ready',person:'M74 103 L74 71 M74 79 L56 86 M74 79 L91 79 M74 103 L60 125 M74 103 L88 125',racket:'M91 79 L103 64 M100 60 Q109 55 114 63 L108 73',arrow:'M111 110 Q91 128 68 116',shuttle:[136,48]}
+const actionArt={
+  'guide-overhead-1':{name:'Forehand clear',r:[108,32],f:[53,77],l:[60,126],rr:[91,124],lean:1,dir:[9,-16],sh:[132,27],path:'M29 112 Q52 92 75 90'},
+  'guide-overhead-2':{name:'Forehand drop shot',r:[103,39],f:[53,77],l:[60,126],rr:[91,124],lean:0,dir:[8,-15],sh:[128,39],path:'M39 104 Q59 84 78 83'},
+  'guide-overhead-3':{name:'Overhead smash',r:[115,27],f:[52,81],l:[57,126],rr:[97,119],lean:4,dir:[8,-17],sh:[137,34],path:'M42 111 Q78 73 119 43'},
+  'guide-net':{name:'Net shot lunge',r:[124,85],f:[53,75],l:[43,113],rr:[132,124],lean:13,dir:[13,-7],sh:[143,76],path:'M24 119 Q55 104 91 99'},
+  'guide-spin':{name:'Spinning net shot',r:[121,82],f:[51,76],l:[45,114],rr:[130,124],lean:12,dir:[15,1],sh:[143,74],path:'M24 119 Q55 104 91 99'},
+  'guide-lift':{name:'Forehand & backhand lift',r:[118,92],f:[54,74],l:[45,114],rr:[128,124],lean:11,dir:[-7,-14],sh:[135,71],path:'M24 119 Q59 103 93 98'},
+  'guide-slice':{name:'Forehand sliced drop',r:[109,39],f:[52,78],l:[59,126],rr:[92,123],lean:2,dir:[-13,-12],sh:[130,34],path:'M40 106 Q71 75 108 58'},
+  'guide-drive':{name:'Compact drive',r:[111,75],f:[52,81],l:[62,125],rr:[93,123],lean:1,dir:[15,-3],sh:[142,70],path:'M37 83 Q74 73 103 74'},
+  'guide-serve':{name:'Backhand short serve',r:[99,91],f:[105,101],l:[61,125],rr:[96,124],lean:0,dir:[14,-1],sh:[120,99],path:'M33 108 Q65 97 94 96'},
+  'guide-split':{name:'Split step',r:[96,79],f:[54,79],l:[58,117],rr:[94,117],lean:0,dir:[11,-10],sh:[142,55],path:'M50 112 Q74 99 98 112'},
+  'guide-lunge':{name:'Net lunge & recovery',r:[126,83],f:[53,75],l:[43,113],rr:[132,124],lean:14,dir:[13,-8],sh:[143,71],path:'M22 118 Q57 104 95 98'},
+  'guide-rearfoot':{name:'Rear-court chasse & crossover',r:[110,33],f:[53,78],l:[102,122],rr:[125,112],lean:7,dir:[9,-16],sh:[138,29],path:'M34 117 Q70 104 103 98'},
+  'guide-six':{name:'Six-point footwork',r:[112,47],f:[52,77],l:[52,125],rr:[106,119],lean:4,dir:[10,-15],sh:[139,40],path:'M20 117 Q60 89 101 98'}
+};
+function cueIllustration(index,guideId,title){
+  const art=actionArt[guideId]||actionArt['guide-overhead-1'];
+  const phases=[
+    {name:'Get ready',rx:-24,ry:35,step:-7,reach:0},
+    {name:'Prepare the action',rx:-10,ry:15,step:-3,reach:0},
+    {name:'Make the movement',rx:0,ry:0,step:0,reach:0},
+    {name:'Recover your balance',rx:-17,ry:25,step:5,reach:-5}
   ];
-  const scene=scenes[index%scenes.length];
-  return '<figure class="cue-figure"><svg viewBox="0 0 180 145" role="img" aria-label="'+guideEscape(scene.name)+' illustration"><path d="M12 126H168 M32 126V119 M148 126V119" stroke="#bdcbb5" stroke-width="2"/><path d="M25 122 Q48 104 64 99" fill="none" stroke="#8da66c" stroke-width="3" stroke-dasharray="4 4"/><path d="'+scene.arrow+'" fill="none" stroke="#537c49" stroke-width="3" stroke-linecap="round"/><path d="'+scene.person+'" fill="none" stroke="#254b3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="59" r="10" fill="#d9f28c" stroke="#254b3a" stroke-width="3"/><path d="'+scene.racket+'" fill="none" stroke="#9a7444" stroke-width="3" stroke-linecap="round"/><circle cx="'+scene.shuttle[0]+'" cy="'+scene.shuttle[1]+'" r="4" fill="#d59d45"/><path d="M128 27l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#d9f28c"/><text x="12" y="18" fill="#71826b" font-size="9" font-family="sans-serif">'+guideEscape(scene.name.toUpperCase())+'</text></svg><figcaption>Illustrative cue · use with the written steps</figcaption></figure>';
+  const phase=phases[index%phases.length];
+  const sx=75+art.lean, hip=101+art.lean;
+  const handX=art.r[0]+phase.rx, handY=art.r[1]+phase.ry;
+  const freeX=art.f[0]+(index===2?-3:0),freeY=art.f[1];
+  const leftX=art.l[0]+phase.step,rightX=art.rr[0]-phase.step;
+  const racketTipX=handX+art.dir[0],racketTipY=handY+art.dir[1];
+  const racketEndX=racketTipX+4,racketEndY=racketTipY+7;
+  const arrow='M'+(art.r[0]-25)+' '+Math.max(35,art.r[1]+25)+' Q'+(art.r[0]-2)+' '+Math.max(30,art.r[1]+5)+' '+(handX-3)+' '+(handY+phase.reach);
+  const stepText=['1 · '+(title||art.name),'2 · '+phase.name,'3 · Contact & control','4 · Push off and reset'][index%4];
+  const person='M'+sx+' 70 L'+sx+' '+hip+' M'+sx+' 80 L'+freeX+' '+freeY+' M'+sx+' 80 L'+handX+' '+handY+' M'+sx+' '+hip+' L'+leftX+' 126 M'+sx+' '+hip+' L'+rightX+' 126';
+  return '<figure class="cue-figure"><svg viewBox="0 0 180 145" role="img" aria-label="'+guideEscape(art.name+' · '+phase.name)+' illustration"><path d="M12 126H168 M32 126V119 M148 126V119" stroke="#bdcbb5" stroke-width="2"/><path d="'+art.path+'" fill="none" stroke="#8da66c" stroke-width="2.5" stroke-dasharray="4 4"/><path d="'+arrow+'" fill="none" stroke="#537c49" stroke-width="3" stroke-linecap="round"/><path d="'+person+'" fill="none" stroke="#254b3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+sx+'" cy="58" r="10" fill="#d9f28c" stroke="#254b3a" stroke-width="3"/><path d="M'+handX+' '+handY+' L'+racketTipX+' '+racketTipY+' M'+(racketTipX-4)+' '+(racketTipY-5)+' Q'+(racketTipX+4)+' '+(racketTipY-9)+' '+racketEndX+' '+racketEndY+'" fill="none" stroke="#9a7444" stroke-width="3" stroke-linecap="round"/><circle cx="'+art.sh[0]+'" cy="'+art.sh[1]+'" r="4" fill="#d59d45"/><path d="M128 27l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#d9f28c"/><text x="12" y="18" fill="#71826b" font-size="9" font-family="sans-serif">'+guideEscape(stepText.toUpperCase())+'</text></svg><figcaption>Action-specific sketch · use with the written steps</figcaption></figure>';
 }
 for(const card of guideCards){
   const steps=[...card.querySelectorAll('.guidegrid > div')];
@@ -376,7 +401,7 @@ for(const card of guideCards){
   }).join('');
   basic.innerHTML='<p class="basic-intro">Start with these key cues. Open the illustrated guide when you want more detail.</p><ol>'+cues+'</ol>';
   const grid=card.querySelector('.guidegrid');
-  if(grid){card.insertBefore(basic,grid);grid.classList.add('illustrated-steps');steps.forEach((step,i)=>step.insertAdjacentHTML('afterbegin',cueIllustration(i)));}
+  if(grid){card.insertBefore(basic,grid);grid.classList.add('illustrated-steps');steps.forEach((step,i)=>step.insertAdjacentHTML('afterbegin',cueIllustration(i,card.id,step.querySelector('b')?.textContent.replace(/^0\\d\\s*·\\s*/,''))));}
 }
 function setGuideMode(mode){
   const detailed=mode==='illustrated';
