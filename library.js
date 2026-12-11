@@ -389,13 +389,48 @@ modeToolbar.querySelectorAll('.mode-button').forEach(button=>button.addEventList
 let savedGuideMode='basic';try{savedGuideMode=localStorage.getItem('shuttleGuideMode')==='illustrated'?'illustrated':'basic';}catch{}
 setGuideMode(savedGuideMode);
 
-/* Curated video demonstrations in the technique library. */
+/* Technique-specific video recommendations. */
+const videoByGuide={
+  'guide-overhead-1':{id:'xRv1JLg4NMM',tag:'FOREHAND CLEAR',title:'Forehand Clear Tutorial · Technique, Timing & Power',source:'Badminton Insight'},
+  'guide-overhead-2':{id:'u--taRfMoTs',tag:'DROP SHOT',title:'Drop Shot Tutorial · Technique and Practices',source:'Badminton Insight'},
+  'guide-overhead-3':{id:'F8corkk3GY0',tag:'SMASH',title:'How To Improve Your Smash In Badminton',source:'Badminton Insight'},
+  'guide-net':{id:'RVybgaQYwTI',tag:'NET SHOT',title:'Forehand Net Shot Tutorial · Footwork, Grip & Contact',source:'Badminton tutorial'},
+  'guide-spin':{id:'1p0Nv5-90e8',tag:'NET SHOT',title:'How To Play A Cross-Court Net Shot',source:'Badminton Insight'},
+  'guide-lift':{query:'badminton forehand backhand lift shot tutorial',tag:'LIFT',title:'Find a forehand & backhand lift demonstration'},
+  'guide-slice':{id:'K32fSOgKcaY',tag:'SLICED DROP',title:'Slice Drop Shot · 4 Steps To Master This Shot',source:'Badminton Insight'},
+  'guide-drive':{id:'VICxkR6BijI',tag:'BACKHAND DRIVE',title:'How To Perfect Your Backhand Drive',source:'Badminton Insight'},
+  'guide-serve':{id:'ZlPxYx7VRGA',tag:'BACKHAND SERVE',title:'Backhand Serve · Step-by-Step Tutorial',source:'Badminton Insight'},
+  'guide-split':{id:'33FPDGytUI8',tag:'SPLIT STEP',title:'How To Move Faster With The Directional Split Step',source:'Badminton Insight'},
+  'guide-lunge':{id:'jF0xTdPpqyc',tag:'FOOTWORK & LUNGE',title:'5 Tips To Improve Your Footwork In Badminton',source:'Badminton Insight'},
+  'guide-rearfoot':{id:'jF0xTdPpqyc',tag:'REAR-COURT FOOTWORK',title:'5 Tips To Improve Your Footwork In Badminton',source:'Badminton Insight'},
+  'guide-six':{id:'jF0xTdPpqyc',tag:'COURT MOVEMENT',title:'5 Tips To Improve Your Footwork In Badminton',source:'Badminton Insight'}
+};
+const generalVideos=[
+  {id:'jF0xTdPpqyc',tag:'FOOTWORK',title:'5 Tips To Improve Your Footwork In Badminton',source:'Badminton Insight'},
+  {id:'u--taRfMoTs',tag:'DROP SHOT',title:'Drop Shot Tutorial · Technique and Practices',source:'Badminton Insight'},
+  {id:'F8corkk3GY0',tag:'SMASH',title:'How To Improve Your Smash In Badminton',source:'Badminton Insight'}
+];
 const watchSection=document.createElement('section');
 watchSection.className='watch-section';
 watchSection.setAttribute('aria-labelledby','watchHeading');
-watchSection.innerHTML='<div class="watch-heading"><div><div class="eyebrow">WATCH &amp; LEARN</div><h2 id="watchHeading">Technique, in motion<span>.</span></h2><p>Watch a full demonstration, then return to the guides and practice one cue at a time.</p></div><span class="watch-source">Selected Badminton Insight tutorials</span></div><div class="watch-grid">'+[
-  {id:'jF0xTdPpqyc',tag:'MOVEMENT',title:'5 Tips To Improve Your Footwork In Badminton!'},
-  {id:'u--taRfMoTs',tag:'DROP SHOT',title:'Drop Shot Tutorial · Technique and Practices!'},
-  {id:'F8corkk3GY0',tag:'SMASH',title:'How To Improve Your Smash In Badminton'}
-].map(video=>'<a class="watch-card" href="https://www.youtube.com/watch?v='+video.id+'" target="_blank" rel="noopener noreferrer"><span class="watch-thumb"><img src="https://img.youtube.com/vi/'+video.id+'/hqdefault.jpg" alt="" loading="lazy"><span class="watch-play" aria-hidden="true">▶</span></span><span class="watch-copy"><span class="watch-tag">'+video.tag+'</span><b>'+video.title+'</b><small>Watch on YouTube ↗</small></span></a>').join('')+'</div><p class="watch-note">Videos open on YouTube in a new tab. Shuttle Lab does not host or control this content.</p>';
+function renderTechniqueVideos(guideId=''){
+  const guide=initialGuideCards.find(card=>card.id===guideId);
+  const title=guide?.querySelector('h2')?.textContent.trim();
+  const videos=guideId?[videoByGuide[guideId]||{query:title+' badminton technique tutorial',tag:'TECHNIQUE GUIDE',title:title+' · video demonstrations'}]:generalVideos;
+  const cards=videos.filter(Boolean).map(video=>{
+    const href=video.id?'https://www.youtube.com/watch?v='+video.id:'https://www.youtube.com/results?search_query='+encodeURIComponent(video.query);
+    const thumb=video.id?'<span class="watch-thumb"><img src="https://img.youtube.com/vi/'+video.id+'/hqdefault.jpg" alt="" loading="lazy"><span class="watch-play" aria-hidden="true">▶</span></span>':'<span class="watch-thumb watch-search-thumb" aria-hidden="true"><span>▶</span></span>';
+    return '<a class="watch-card" href="'+href+'" target="_blank" rel="noopener noreferrer">'+thumb+'<span class="watch-copy"><span class="watch-tag">'+video.tag+'</span><b>'+video.title+'</b><small>'+(video.id?'Watch on YouTube ↗':'Search matching videos on YouTube ↗')+'</small></span></a>';
+  }).join('');
+  watchSection.innerHTML='<div class="watch-heading"><div><div class="eyebrow">WATCH &amp; LEARN</div><h2 id="watchHeading">'+(title?'Videos for '+title:'Technique, in motion')+'<span>.</span></h2><p>'+(title?'A video matched to this guide. Watch the movement, then return to the practice cues.':'Choose any guide above to see a matching demonstration.')+'</p></div><span class="watch-source">'+(title?'Selected technique':'Selected Badminton Insight tutorials')+'</span></div><div class="watch-grid">'+cards+'</div><p class="watch-note">Videos open on YouTube in a new tab. Shuttle Lab does not host or control this content.</p>';
+}
+renderTechniqueVideos();
 document.querySelector('#library').append(watchSection);
+guidePicker.addEventListener('change',()=>{
+  if(selectedGuide){
+    const card=document.getElementById(selectedGuide);
+    if(card){card.after(watchSection);renderTechniqueVideos(selectedGuide);}
+  }else{
+    document.querySelector('#library').append(watchSection);renderTechniqueVideos();
+  }
+});
