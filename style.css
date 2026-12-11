@@ -163,3 +163,14 @@ body.sidebar-collapsed .sidebar-toggle{align-self:center}
 /* Keep sidebar navigation labels readable at narrow widths and high zoom. */
 .nav{white-space:normal;height:auto;line-height:1.35;min-width:0}
 .navtext{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;line-height:1.35}
+
+/* Direct selector for all technique guides. */
+.guide-picker-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 13px;padding:16px 18px;background:#fff;border:1px solid #dfe6d9;border-radius:10px}
+.guide-picker-copy{display:flex;flex-direction:column;gap:4px}
+.guide-picker-copy b{font-size:14px;color:#38563d}
+.guide-picker-copy span{font-size:11px;color:#84917d}
+.guide-select-label{position:relative;display:flex;align-items:center;gap:9px;flex:none}
+.guide-select-label>span:first-child{font-size:11px;color:#75836f}
+#guidePicker{appearance:none;min-width:260px;max-width:min(420px,52vw);padding:10px 38px 10px 12px;border:1px solid #cfdcc8;border-radius:7px;background:#f9fbf6;color:#344b39;font:inherit;font-size:13px;cursor:pointer}
+.select-chevron{position:absolute;right:13px;pointer-events:none;color:#62755d;font-size:16px}
+@media(max-width:650px){.guide-picker-row{align-items:stretch;flex-direction:column;gap:12px;padding:14px}.guide-select-label{align-items:stretch;flex-direction:column;gap:6px}#guidePicker{max-width:none;width:100%}.select-chevron{top:31px}}
