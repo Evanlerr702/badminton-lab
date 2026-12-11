@@ -84,7 +84,7 @@ profileButton.onclick=()=>{const opening=profilePopover.hidden;profilePopover.hi
 $('#saveProfileName').onclick=()=>{applyProfileName(profileInput.value);profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')};
 $('#openHistory').onclick=()=>{profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');view('history')};
 $('#replayTour').onclick=()=>{profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');startTour()};
-document.addEventListener('click',event=>{if(!$('#profileMenu').contains(event.target)){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}});
+document.addEventListener('click',event=>{if(!onboarding.hidden)return;if(!$('#profileMenu').contains(event.target)){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}});
 
 const tourSteps=[
   {title:'Welcome to Shuttle Lab',text:'This quick tour shows you how to choose a shot, record or upload a clip, review a frame, and return to your practice history.',target:null},
