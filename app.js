@@ -102,7 +102,7 @@ function showTourStep(){
   if(tourIndex===4){profilePopover.hidden=false;profileButton.setAttribute('aria-expanded','true')}
   else if(tourIndex<4){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}
   const target=step.target?document.querySelector(step.target):null;
-  if(target){target.classList.add('tour-focus');target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})}
+  if(target){target.classList.add('tour-focus');target.scrollIntoView({behavior:'smooth',block:'start',inline:'nearest'})}
   $('#tourTitle').textContent=step.title;$('#tourText').textContent=step.text;
   $('#tourProgress').textContent='GETTING STARTED · '+(tourIndex+1)+' OF '+tourSteps.length;
   $('#tourBack').hidden=tourIndex===0;$('#tourNext').textContent=tourIndex===tourSteps.length-1?'Done':'Next';
