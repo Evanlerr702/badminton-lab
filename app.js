@@ -58,3 +58,58 @@ async function reviewHistoryClip(id){try{const entry=await getHistoryEntry(id);i
 async function deleteHistoryClip(id){if(!confirm('Delete this saved clip from this browser? This cannot be undone.'))return;let db;try{db=await openHistoryDB();const tx=db.transaction(HISTORY_STORE,'readwrite');tx.objectStore(HISTORY_STORE).delete(id);await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});renderHistory()}catch{status('Could not delete this saved clip.')}finally{db?.close()}}
 async function getModel(){if(model)return model;status('Loading the pose model. First use requires internet access…');const {FilesetResolver,PoseLandmarker}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/vision_bundle.mjs');const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm');model=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'IMAGE',numPoses:2,minPoseDetectionConfidence:.6,minPosePresenceConfidence:.6});return model}
 function angle(a,b,c){let u=[a.x-b.x,a.y-b.y],v=[c.x-b.x,c.y-b.y];return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)))))*180/Math.PI}$('#analyze').onclick=async()=>{if(busy||video.readyState<2)return;busy=true;video.pause();$('#analyze').disabled=true;$('#replace').disabled=true;const frame=document.createElement('canvas');frame.width=video.videoWidth;frame.height=video.videoHeight;frame.getContext('2d').drawImage(video,0,0);const timestamp=video.currentTime,savedShot=shot,hand=$('#hand').value;try{const m=await getModel();status('Checking joint positions in this frame…');const result=m.detect(frame);if(result.landmarks.length!==1){resetResult();status(result.landmarks.length?'Multiple people detected. Choose a frame with one player.':'No clear person detected. Choose a frame showing your full body.');return}const p=result.landmarks[0],r=hand==='right',ids=r?[12,14,16]:[11,13,15],required=[...ids,11,12,23,24];if(required.some(i=>(p[i].visibility??0)<.65)){resetResult();status('A shoulder, elbow, wrist or hip is not clearly visible. Choose a clearer frame before analyzing.');return}const coords=p.map(t=>({...t,x:t.x*frame.width,y:t.y*frame.height}));const elbow=angle(...ids.map(i=>coords[i]));if(!Number.isFinite(elbow))throw Error('invalid pose');const wristAbove=p[ids[2]].y<p[ids[0]].y-.04;const shoulderTilt=Math.atan2(Math.abs(coords[11].y-coords[12].y),Math.abs(coords[11].x-coords[12].x))*180/Math.PI;const rect=canvas.getBoundingClientRect();canvas.width=rect.width*devicePixelRatio;canvas.height=rect.height*devicePixelRatio;ctx.clearRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/frame.width,canvas.height/frame.height),ox=(canvas.width-frame.width*scale)/2,oy=(canvas.height-frame.height*scale)/2;const pt=i=>[ox+coords[i].x*scale,oy+coords[i].y*scale];ctx.strokeStyle='#d9f58c';ctx.lineWidth=3*devicePixelRatio;for(const [a,b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]]){if((p[a].visibility??0)<.65||(p[b].visibility??0)<.65)continue;ctx.beginPath();ctx.moveTo(...pt(a));ctx.lineTo(...pt(b));ctx.stroke()}for(const i of required){ctx.beginPath();ctx.arc(...pt(i),4*devicePixelRatio,0,7);ctx.fillStyle='#e5ffad';ctx.fill()}void saveHistoryAnalysis(activeHistoryId,{timestamp,shot:savedShot,elbow:Number(elbow.toFixed(1)),wristAbove,shoulderTilt:Number(shoulderTilt.toFixed(1)),analyzedAt:Date.now()});$('#results').innerHTML=`<div class="eyebrow">${timestamp.toFixed(2)}s · ${data[savedShot].title}</div><h3>Posture observations for this frame</h3><div class="placeholderrow">Racket-arm elbow angle<span>${elbow.toFixed(0)}°</span></div><p>${elbow<140?'Your racket arm appears bent. If this is contact, check whether you reached the position early enough to extend upward.':'Your racket arm appears extended. Review contact timing and keep the extension natural without locking your elbow.'}</p><div class="placeholderrow">Wrist relative to shoulder<span class="${wristAbove?'':'warning'}">${wristAbove?'Above shoulder':'Not clearly above'}</span></div><p>${wristAbove?'An overhead reach is visible. Review the racket and incoming shuttle to check whether contact is in front of you.':'If this is overhead contact, review whether the contact point is low. This cue does not apply during preparation or follow-through.'}</p><div class="placeholderrow">Shoulder-line tilt<span>${shoulderTilt.toFixed(0)}°</span></div><p>Shoulder tilt may reflect body rotation or camera angle. It does not determine correct technique by itself.</p><p class="warning">Review manually: grip, racket face, movement sequence, actual contact and landing point. These are 2D observations; 140° is a cue threshold, not a universal standard.</p>`;status(`Analyzed frame at ${timestamp.toFixed(2)} seconds. Move the playhead to review another frame.`);if(video.currentTime!==timestamp||shot!==savedShot||$('#hand').value!==hand){resetResult();status('The frame or shot settings changed. Please analyze again.')}}catch(e){resetResult();status('The model could not load or detect the pose. Check your connection and retry. You can still play the clip and use the technique guides.')}finally{busy=false;$('#analyze').disabled=false;$('#replace').disabled=false}};selectShot('clear');
+
+/* Local profile, collapsible navigation and first-visit walkthrough. */
+const sidebarToggle=$('#sidebarToggle');
+function setSidebarCollapsed(collapsed){
+  document.body.classList.toggle('sidebar-collapsed',collapsed);
+  sidebarToggle.setAttribute('aria-expanded',String(!collapsed));
+  sidebarToggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');
+  sidebarToggle.title=collapsed?'Expand sidebar':'Collapse sidebar';
+  sidebarToggle.textContent=collapsed?'›':'‹';
+  try{localStorage.setItem('shuttleSidebarCollapsed',String(collapsed))}catch{}
+}
+try{setSidebarCollapsed(localStorage.getItem('shuttleSidebarCollapsed')==='true')}catch{setSidebarCollapsed(false)}
+sidebarToggle.onclick=()=>setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
+
+const profileButton=$('#profileButton'),profilePopover=$('#profilePopover'),profileInput=$('#profileNameInput'),profileName=$('#profileName');
+function applyProfileName(value){
+  const clean=String(value||'').trim().slice(0,32)||'Badminton player';
+  profileName.textContent=clean;profileInput.value=clean;
+  $('#profileButton .profile-avatar').textContent=clean.slice(0,1).toUpperCase();
+  try{localStorage.setItem('shuttleLocalProfileName',clean)}catch{}
+}
+try{applyProfileName(localStorage.getItem('shuttleLocalProfileName')||'Badminton player')}catch{}
+profileButton.onclick=()=>{const opening=profilePopover.hidden;profilePopover.hidden=!opening;profileButton.setAttribute('aria-expanded',String(opening));if(opening)profileInput.focus()};
+$('#saveProfileName').onclick=()=>{applyProfileName(profileInput.value);profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')};
+$('#openHistory').onclick=()=>{profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');view('history')};
+document.addEventListener('click',event=>{if(!$('#profileMenu').contains(event.target)){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}});
+
+const tourSteps=[
+  {title:'Welcome to Shuttle Lab',text:'This quick tour shows you how to choose a shot, record or upload a clip, review a frame, and return to your practice history.',target:null},
+  {title:'1 · Choose a shot and add a clip',text:'Select Clear, Drop, or Smash. Then record a short clip with your camera or choose a video from your device. Keep your full body in view.',target:'#videoActions'},
+  {title:'2 · Pause and analyze',text:'Play the clip, pause near the contact moment, then choose “Analyze this frame”. MediaPipe estimates visible body landmarks and shows posture cues for that frame.',target:'#analyze'},
+  {title:'3 · Find a technique breakdown',text:'Open Technique library for basic cues or switch to the illustrated guide for more detailed steps and diagrams.',target:'#libraryNav'},
+  {title:'4 · Return to your history',text:'Use this profile menu and choose My history to reopen saved clips and review your learning history. Clips stay on this device.',target:'#profileMenu'}
+];
+const onboarding=$('#onboarding');let tourIndex=0;
+function finishTour(){onboarding.hidden=true;document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');try{localStorage.setItem('shuttleTourComplete','true')}catch{}}
+function showTourStep(){
+  document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));
+  const step=tourSteps[tourIndex];
+  if(tourIndex<=2&&$('#analysis').hidden)view('analysis');
+  if(tourIndex===3&&$('#library').hidden)view('library');
+  if(tourIndex===4){profilePopover.hidden=false;profileButton.setAttribute('aria-expanded','true')}
+  else if(tourIndex<4){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}
+  const target=step.target?document.querySelector(step.target):null;
+  if(target){target.classList.add('tour-focus');target.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'})}
+  $('#tourTitle').textContent=step.title;$('#tourText').textContent=step.text;
+  $('#tourProgress').textContent='GETTING STARTED · '+(tourIndex+1)+' OF '+tourSteps.length;
+  $('#tourBack').hidden=tourIndex===0;$('#tourNext').textContent=tourIndex===tourSteps.length-1?'Done':'Next';
+}
+function startTour(){onboarding.hidden=false;tourIndex=0;showTourStep()}
+$('#tourNext').onclick=()=>tourIndex===tourSteps.length-1?finishTour():(tourIndex++,showTourStep());
+$('#tourBack').onclick=()=>{if(tourIndex>0){tourIndex--;showTourStep()}};
+$('#tourSkip').onclick=finishTour;
+onboarding.addEventListener('click',event=>{if(event.target===onboarding)finishTour()});
+try{if(localStorage.getItem('shuttleTourComplete')!=='true')setTimeout(startTour,450)}catch{setTimeout(startTour,450)}
