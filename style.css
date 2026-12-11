@@ -159,3 +159,7 @@ body.sidebar-collapsed .sidebar-toggle{align-self:center}
 .tour-focus{position:relative!important;z-index:auto!important}
 
 #profilePopover.tour-focus{position:absolute!important}
+
+/* Keep sidebar navigation labels readable at narrow widths and high zoom. */
+.nav{white-space:normal;height:auto;line-height:1.35;min-width:0}
+.navtext{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;line-height:1.35}
