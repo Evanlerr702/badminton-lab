@@ -313,8 +313,35 @@ const extraGuides = [
 const guides=document.querySelector('#guides');
 guides.querySelectorAll('.guide').forEach(card=>{card.dataset.group='Rear court';});
 for(const d of extraGuides){const card=document.createElement('article');card.className='guide';card.id='guide-'+d.id;card.dataset.group=d.group;card.innerHTML=`<div class="guideheading"><span class="eyebrow">${d.group}</span><span class="guidelevel">${d.level} · Technique guide</span></div><h2>${d.title}</h2><p class="guideintro">${d.intro}</p><div class="guidegrid">${d.steps.map((t,i)=>`<div><b>0${i+1} · ${d.labels[i]}</b><p>${t}</p></div>`).join('')}</div><details class="practice"><summary>Common mistakes & practice</summary><div class="mistakes">${d.errors.map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div><div class="drill"><b>Try it on court</b><p>${d.drill}</p></div><p class="reviewnote"><b>Video review: </b>${d.check}</p></details>`;guides.append(card)}
-const toolbar=document.createElement('div');toolbar.className='guidefilters';toolbar.setAttribute('aria-label','Filter technique categories');toolbar.innerHTML=['All techniques','Net play','Footwork','Rear court','Midcourt & serving'].map((g,i)=>`<button class="filter ${i===0?'selected':''}" aria-pressed="${i===0}" data-group="${g}">${g}</button>`).join('')+'<span id="guideCount" aria-live="polite">13 guides</span>';guides.before(toolbar);
-function filter(group){toolbar.querySelectorAll('button').forEach(b=>{b.classList.toggle('selected',b.dataset.group===group);b.setAttribute('aria-pressed',String(b.dataset.group===group))});let count=0;guides.querySelectorAll('.guide').forEach(card=>{card.hidden=group!=='All techniques'&&card.dataset.group!==group;if(!card.hidden)count++});document.querySelector('#guideCount').textContent=count+' guides'}toolbar.querySelectorAll('button').forEach(b=>b.onclick=()=>filter(b.dataset.group));
+
+const initialGuideCards=[...guides.querySelectorAll('.guide')];
+initialGuideCards.forEach((card,i)=>{if(!card.id)card.id='guide-overhead-'+(i+1)});
+const picker=document.createElement('div');picker.className='guide-picker-row';
+picker.innerHTML='<div class="guide-picker-copy"><b>Find a guide quickly</b><span>Select a technique to jump straight to its guide.</span></div><label class="guide-select-label" for="guidePicker"><span>Choose a guide</span><select id="guidePicker"><option value="">Show all 13 guides</option></select><span class="select-chevron" aria-hidden="true">⌄</span></label>';
+const guidePicker=picker.querySelector('#guidePicker');
+const optionGroups=[...new Set(initialGuideCards.map(card=>card.dataset.group))];
+optionGroups.forEach(group=>{const optgroup=document.createElement('optgroup');optgroup.label=group;initialGuideCards.filter(card=>card.dataset.group===group).forEach(card=>{const option=document.createElement('option');option.value=card.id;option.textContent=card.querySelector('h2')?.textContent.trim()||'Technique guide';optgroup.append(option)});guidePicker.append(optgroup)});
+guides.before(picker);
+const toolbar=document.createElement('div');toolbar.className='guidefilters';toolbar.setAttribute('aria-label','Filter technique categories');toolbar.innerHTML=['All techniques','Net play','Footwork','Rear court','Midcourt & serving'].map((g,i)=>'<button type="button" class="filter '+(i===0?'selected':'')+'" aria-pressed="'+(i===0)+'" data-group="'+g+'">'+g+'</button>').join('')+'<span id="guideCount" aria-live="polite">13 guides</span>';guides.before(toolbar);
+let selectedGroup='All techniques',selectedGuide='';
+function updateGuideList(){
+ let count=0;
+ initialGuideCards.forEach(card=>{const visible=(selectedGroup==='All techniques'||card.dataset.group===selectedGroup)&&(!selectedGuide||card.id===selectedGuide);card.hidden=!visible;if(visible)count++});
+ document.querySelector('#guideCount').textContent=count+' guide'+(count===1?'':'s');
+}
+function filter(group){
+ selectedGroup=group;selectedGuide='';guidePicker.value='';
+ toolbar.querySelectorAll('button').forEach(button=>{const active=button.dataset.group===group;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active))});
+ updateGuideList();
+}
+toolbar.querySelectorAll('button').forEach(button=>button.onclick=()=>filter(button.dataset.group));
+guidePicker.onchange=()=>{
+ selectedGuide=guidePicker.value;selectedGroup='All techniques';
+ toolbar.querySelectorAll('button').forEach(button=>{const active=button.dataset.group==='All techniques';button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active))});
+ updateGuideList();
+ if(selectedGuide){const card=document.getElementById(selectedGuide);requestAnimationFrame(()=>card?.scrollIntoView({behavior:'smooth',block:'start'}))}
+ else filter('All techniques');
+};
 const shortcut=document.createElement('div');shortcut.className='libraryshortcut';shortcut.innerHTML='<div><b>Beyond overhead shots</b><p>Explore net play, sliced drops, split steps and six-point footwork.</p></div><button class="subtle">Browse all 13 guides ↗</button>';document.querySelector('.choose').after(shortcut);shortcut.querySelector('button').onclick=()=>{document.querySelector('[data-view="library"]').click();filter('All techniques')};
 document.querySelector('#more').addEventListener('click',()=>filter('All techniques'),true);
 const note=document.querySelector('#library>.smallprint');note.innerHTML='Additional techniques include instructions and manual video-review cues. Automated posture observations are available only for the three overhead shots.<br>References: <a href="https://shuttletime.ca/about/our-vineyard/" target="_blank" rel="noopener">Badminton Canada · Shuttle Time lessons</a> · <a href="https://www.badmintonbible.com/tactics/singles/deception/rearcourt" target="_blank" rel="noopener">Badminton Bible · rearcourt slicing and deception</a>. Practice counts are starting suggestions; adjust them to your ability and comfort.';
