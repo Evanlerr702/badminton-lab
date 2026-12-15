@@ -1,131 +1,201 @@
-const $=s=>document.querySelector(s);const data={clear:{title:'Forehand clear',desc:'Send the shuttle high and deep to create time to recover.',tips:['Turn side-on early and move behind the incoming shuttle.','Reach up to meet the shuttle above and in front of you.','Follow through naturally, regain balance and recover.'],steps:['Read the flight and move back side-on. Avoid leaning backward to reach a late shuttle.','Use your non-racket arm to help track the shuttle. Prepare with a naturally bent elbow and relaxed shoulders.','Coordinate body rotation with the swing. Contact comfortably above and in front without locking your elbow.','Let the follow-through continue and regain balance. Check whether the shuttle reaches the rear court.'],path:'M110 142 Q140 -30 239 63',target:[239,63]},drop:{title:'Forehand drop',desc:'Use a familiar overhead preparation to place the shuttle in the front court.',tips:['Prepare like a clear to avoid revealing the shot too early.','Contact above and in front, controlling the racket face and pace.','Keep the action fluid and recover for the next shot.'],steps:['Get into position early with a side-on preparation similar to a clear.','Prepare naturally. Avoid suddenly stiffening your shoulder or elbow near contact.','Contact above and in front while controlling pace and racket face. Review the racket itself to assess slicing.','Follow through and recover. Watch the shuttle descend after crossing the net; body posture alone cannot confirm shot quality.'],path:'M110 142 Q152 12 230 107',target:[230,107]},smash:{title:'Forehand smash',desc:'Hit downward from a suitable high contact point while maintaining balance.',tips:['Get into position before setting up side-on.','Meet the shuttle above and in front with coordinated rotation and swing.','Follow through, regain stable footing and recover.'],steps:['Check that you have time to get into position. Begin with a standing smash and stay balanced.','Prepare side-on with relaxed shoulders and arms, coordinating rotation with the swing.','Contact above and in front to direct the shuttle downward. Review speed and racket face separately.','Complete the follow-through naturally, regain stable support and prepare for the next shot.'],path:'M110 75 Q169 85 248 137',target:[248,137]}};let shot='clear',url,model,busy=false,cameraStream=null,mediaRecorder=null,recordingChunks=[],recordingTimer=null,recordingStartedAt=0,recordingDiscarded=false,recordingHadVideo=false,recordingWasAnalyzeDisabled=true,recordingPreviousLabel='No video selected',activeHistoryId=null;const video=$('#video'),canvas=$('#overlay'),ctx=canvas.getContext('2d');
-function view(name){$('#analysis').hidden=name!=='analysis';$('#library').hidden=name!=='library';$('#history').hidden=name!=='history';$('#breadcrumb').textContent=name==='analysis'?'Video analysis':name==='library'?'Technique library':'My history';document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.view===name));document.querySelectorAll('[data-view="analysis"]').forEach(n=>{if(n.tagName==='BUTTON'&&!n.classList.contains('nav'))n.onclick=()=>view('analysis')});if(name==='history')renderHistory();window.scrollTo({top:0,behavior:'smooth'})}document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>view(n.dataset.view));function selectShot(s){shot=s;document.querySelectorAll('.shot').forEach(n=>n.classList.toggle('selected',n.dataset.shot===s));const d=data[s];$('#shotTitle').textContent=d.title;$('#shotDesc').textContent=d.desc;$('#shotNumber').textContent='0'+(Object.keys(data).indexOf(s)+1);$('#tips').innerHTML=d.tips.map(t=>`<li>${t}</li>`).join('');$('#trajectory').setAttribute('d',d.path);$('#target').setAttribute('cx',d.target[0]);$('#target').setAttribute('cy',d.target[1]);resetResult()}document.querySelectorAll('.shot').forEach(n=>n.onclick=()=>selectShot(n.dataset.shot));$('#guides').innerHTML=Object.entries(data).map(([s,d])=>`<article class="guide"><div class="eyebrow">${s.toUpperCase()} / TECHNIQUE</div><h2>${d.title}</h2><div class="guidegrid">${d.steps.map((t,i)=>`<div><b>0${i+1} · ${['Get into position','Prepare side-on','Swing to contact','Follow through and recover'][i]}</b><p>${t}</p></div>`).join('')}</div><button class="primary" data-train="${s}">Practice ${d.title} ↗</button></article>`).join('');document.querySelectorAll('[data-train]').forEach(n=>n.onclick=()=>{selectShot(n.dataset.train);view('analysis')});$('#more').onclick=()=>{view('library');document.querySelector(`[data-train="${shot}"]`).closest('article').scrollIntoView({behavior:'smooth',block:'center'})};$('#help').onclick=()=>$('#helpDialog').showModal();$('.close').onclick=$('.closeHelp').onclick=()=>$('#helpDialog').close();$('#upload').onclick=$('#replace').onclick=()=>$('#file').click();$('#record').onclick=$('#recordAgain').onclick=()=>startRecording();$('#stopRecord').onclick=()=>stopRecording();$('#cancelRecord').onclick=()=>cancelRecording();$('#stage').ondragover=e=>e.preventDefault();$('#stage').ondrop=e=>{e.preventDefault();if(!busy)loadFile(e.dataTransfer.files[0])};$('#file').onchange=e=>loadFile(e.target.files[0]);function status(t){$('#status').textContent=t}
-const MAX_RECORDING_MS=29500;
-function releaseCamera(){if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}}
-function setRecordingTimer(){const elapsed=Math.min(MAX_RECORDING_MS,Date.now()-recordingStartedAt);$('#recordTimer').textContent='00:'+String(Math.floor(elapsed/1000)).padStart(2,'0');if(elapsed>=MAX_RECORDING_MS)stopRecording()}
-function leaveRecordingMode(restorePrevious){
- clearInterval(recordingTimer);recordingTimer=null;releaseCamera();video.srcObject=null;video.muted=false;video.controls=true;video.onloadedmetadata=null;video.onerror=null;video.onplay=resetResult;video.onseeking=resetResult;
- $('#recordingUi').hidden=true;$('.videofooter').hidden=false;$('.analysisbar').hidden=false;$('.videoPanel>.smallprint').hidden=false;
- if(restorePrevious&&recordingHadVideo){video.hidden=false;$('#empty').hidden=true;$('#videoLabel').textContent=recordingPreviousLabel;$('#analyze').disabled=recordingWasAnalyzeDisabled}
- else{video.hidden=true;$('#empty').hidden=false;$('#videoLabel').textContent='No video selected';$('#analyze').disabled=true}
+import { data } from "./data.js";
+import { setupRecorder } from "./recorder.js";
+import { setupHistory } from "./history.js";
+import { setupPose } from "./pose.js";
+import { setupTour } from "./tour.js";
+const $ = (s) => document.querySelector(s);
+// Shared session state. IndexedDB stores completed clips separately.
+const state = {
+  shot: "clear",
+  busy: false,
+  activeHistoryId: null,
+  recordingChunks: [],
+  recordingWasAnalyzeDisabled: true,
+};
+const video = $("#video"),
+  canvas = $("#overlay"),
+  ctx = canvas.getContext("2d");
+function view(name) {
+  if (name !== "history") releaseCompare();
+  if (name !== "analysis") {
+    video.pause();
+    if (state.cameraStream) cancelRecording();
+    stopScan();
+  }
+  $("#analysis").hidden = name !== "analysis";
+  $("#library").hidden = name !== "library";
+  $("#history").hidden = name !== "history";
+  $("#breadcrumb").textContent =
+    name === "analysis"
+      ? "Video analysis"
+      : name === "library"
+        ? "Technique library"
+        : "My history";
+  document
+    .querySelectorAll(".nav")
+    .forEach((n) => n.classList.toggle("active", n.dataset.view === name));
+  document.querySelectorAll('[data-view="analysis"]').forEach((n) => {
+    if (n.tagName === "BUTTON" && !n.classList.contains("nav"))
+      n.onclick = () => view("analysis");
+  });
+  if (name === "history") renderHistory();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
-async function startRecording(){
- if(busy||mediaRecorder?.state==='recording')return;
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('Camera recording is not available here. Use Upload a video instead.');return}
- recordingHadVideo=!video.hidden&&Boolean(url);recordingWasAnalyzeDisabled=$('#analyze').disabled;recordingPreviousLabel=$('#videoLabel').textContent;recordingDiscarded=false;
- try{
-  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-  cameraStream=stream;
-  const types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
-  const mimeType=types.find(type=>MediaRecorder.isTypeSupported?.(type));
-  mediaRecorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
-  recordingChunks=[];
-  video.onloadedmetadata=null;video.onerror=null;video.onplay=null;video.onseeking=null;video.srcObject=stream;video.controls=false;video.muted=true;video.hidden=false;
-  $('#empty').hidden=true;$('#recordingUi').hidden=false;$('.videofooter').hidden=true;$('.analysisbar').hidden=true;$('.videoPanel>.smallprint').hidden=true;$('#analyze').disabled=true;
-  await video.play();
-  mediaRecorder.ondataavailable=event=>{if(event.data?.size)recordingChunks.push(event.data)};
-  mediaRecorder.onerror=()=>{recordingDiscarded=true;status('Recording stopped unexpectedly. Please try again or upload a video.');if(mediaRecorder?.state==='recording')mediaRecorder.stop()};
-  mediaRecorder.onstop=()=>{
-   const completedRecorder=mediaRecorder;mediaRecorder=null;const wasDiscarded=recordingDiscarded;recordingDiscarded=false;
-   const clipType=completedRecorder?.mimeType||recordingChunks[0]?.type||'video/webm';const clip=new Blob(recordingChunks,{type:clipType});
-   leaveRecordingMode(wasDiscarded?recordingHadVideo:false);
-   if(wasDiscarded){status('Recording canceled. Your previous clip is still available.');return}
-   if(!clip.size){status('No video was captured. Try recording again or upload a video.');return}
-   video.hidden=true;$('#empty').hidden=false;loadFile(clip);
+document
+  .querySelectorAll(".nav")
+  .forEach((n) => (n.onclick = () => view(n.dataset.view)));
+function selectShot(s) {
+  state.shot = s;
+  document
+    .querySelectorAll(".shot")
+    .forEach((n) => n.classList.toggle("selected", n.dataset.shot === s));
+  const d = data[s];
+  $("#shotTitle").textContent = d.title;
+  $("#shotDesc").textContent = d.desc;
+  $("#shotNumber").textContent = "0" + (Object.keys(data).indexOf(s) + 1);
+  $("#tips").innerHTML = d.tips.map((t) => `<li>${t}</li>`).join("");
+  $("#trajectory").setAttribute("d", d.path);
+  $("#target").setAttribute("cx", d.target[0]);
+  $("#target").setAttribute("cy", d.target[1]);
+  resetResult();
+}
+document
+  .querySelectorAll(".shot")
+  .forEach((n) => (n.onclick = () => selectShot(n.dataset.shot)));
+$("#guides").innerHTML = Object.entries(data)
+  .map(
+    ([s, d]) =>
+      `<article class="guide"><div class="eyebrow">${s.toUpperCase()} / TECHNIQUE</div><h2>${d.title}</h2><div class="guidegrid">${d.steps.map((t, i) => `<div><b>0${i + 1} · ${["Get into position", "Prepare side-on", "Swing to contact", "Follow through and recover"][i]}</b><p>${t}</p></div>`).join("")}</div><button class="primary" data-train="${s}">Practice ${d.title}</button><details class="practice"><summary>Common mistakes &amp; practice</summary><p>${d.errors.join(" ")}</p><div class="drill">${d.drill}</div></details></article>`,
+  )
+  .join("");
+document.querySelectorAll("[data-train]").forEach(
+  (n) =>
+    (n.onclick = () => {
+      selectShot(n.dataset.train);
+      view("analysis");
+    }),
+);
+$("#more").onclick = () => {
+  view("library");
+  document
+    .querySelector(`[data-train="${state.shot}"]`)
+    .closest("article")
+    .scrollIntoView({ behavior: "smooth", block: "center" });
+};
+$("#help").onclick = () => $("#helpDialog").showModal();
+$(".close").onclick = $(".closeHelp").onclick = () => $("#helpDialog").close();
+$("#upload").onclick = $("#replace").onclick = () => $("#file").click();
+$("#record").onclick = $("#recordAgain").onclick = () => startRecording();
+$("#stopRecord").onclick = () => stopRecording();
+$("#cancelRecord").onclick = () => cancelRecording();
+$("#stage").ondragover = (e) => e.preventDefault();
+$("#stage").ondrop = (e) => {
+  e.preventDefault();
+  if (!state.busy) loadFile(e.dataTransfer.files[0]);
+};
+$("#file").onchange = (e) => loadFile(e.target.files[0]);
+function status(t) {
+  $("#status").textContent = t;
+}
+function resetResult() {
+  clearDrawing();
+  $("#candidate").textContent = "";
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  $("#results").innerHTML =
+    '<div class="resultempty">⌕</div><h3>Feedback for the frame you choose</h3><p>Pause near contact and choose Analyze this frame. MediaPipe estimates the joint positions for that moment.</p>' +
+    ["Racket-arm extension", "Relative wrist height", "Shoulder tilt"]
+      .map((t) => `<div class="placeholderrow">${t}<span>—</span></div>`)
+      .join("");
+}
+function loadFile(f, historyId = null, recordedDuration = 0) {
+  if (!f || state.busy) return;
+  if (!f.type.startsWith("video/"))
+    return status("Please choose a playable video file.");
+  if (f.size > 100 * 1024 * 1024)
+    return status("This video exceeds 100 MB. Trim it and try again.");
+  if (state.url) URL.revokeObjectURL(state.url);
+  state.url = URL.createObjectURL(f);
+  state.pendingSave = null;
+  state.activeHistoryId = historyId;
+  const clipURL = state.url;
+  const shotAtImport = state.shot;
+  let historySaved = Boolean(historyId);
+  video.src = state.url;
+  video.hidden = false;
+  $("#empty").hidden = true;
+  $("#analyze").disabled = true;
+  resetResult();
+  video.onloadedmetadata = () => {
+    const duration = Number.isFinite(video.duration)
+      ? video.duration
+      : recordedDuration;
+    if (!duration || duration > 30) {
+      status("Please use a video no longer than 30 seconds.");
+      video.hidden = true;
+      $("#empty").hidden = false;
+      video.removeAttribute("src");
+      video.load();
+      return;
+    }
+    $("#videoLabel").textContent =
+      `${duration.toFixed(1)} seconds · ${historyId ? "From history" : "Imported"}`;
+    status("Use Speed to slow the clip, then pause near contact and analyze.");
+    video.dataset.duration = duration;
+    getModel().catch(() => {});
+    $("#analyze").disabled = false;
+    if (!historySaved) {
+      historySaved = true;
+      state.pendingSave = saveHistoryClip(f, shotAtImport, duration)
+        .then((id) => {
+          if (id && state.url === clipURL) state.activeHistoryId = id;
+        })
+        .catch(() => {});
+    }
+    if (!$("#speed")) {
+      const label = document.createElement("label");
+      label.className = "speedlabel";
+      label.innerHTML =
+        'Speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>';
+      $(".videofooter").prepend(label);
+      $("#speed").onchange = (e) =>
+        (video.playbackRate = Number(e.target.value));
+    }
+    video.playbackRate = Number($("#speed").value);
   };
-  mediaRecorder.start(250);recordingStartedAt=Date.now();$('#recordTimer').textContent='00:00';status('Recording. Stop when you are ready; it will stop automatically before 30 seconds.');recordingTimer=setInterval(setRecordingTimer,200)
- }catch(error){
-  const hadPrevious=recordingHadVideo;leaveRecordingMode(hadPrevious);
-  if(error?.name==='NotAllowedError'||error?.name==='PermissionDeniedError')status('Camera access was not granted. You can allow it in your browser settings or upload a video instead.');
-  else if(error?.name==='NotFoundError'||error?.name==='DevicesNotFoundError')status('No camera was found. Connect a camera or upload a video instead.');
-  else status('Could not start camera recording. Check that your camera is available, or upload a video instead.');
- }
+  video.onerror = () => {
+    status(
+      "This video codec cannot be played. Convert to H.264 MP4 and try again.",
+    );
+    $("#analyze").disabled = true;
+    video.hidden = true;
+    $("#empty").hidden = false;
+  };
 }
-function stopRecording(){if(mediaRecorder?.state==='recording'){status('Finishing your clip…');mediaRecorder.stop()}}
-function cancelRecording(){if(mediaRecorder?.state==='recording'){recordingDiscarded=true;mediaRecorder.stop();return}leaveRecordingMode(recordingHadVideo);status('Recording canceled. Choose Record or Upload when you are ready.')}
-function resetResult(){ctx.clearRect(0,0,canvas.width,canvas.height);$('#results').innerHTML='<div class="resultempty">⌕</div><h3>Feedback for the frame you choose</h3><p>Pause near contact and choose Analyze this frame. MediaPipe estimates the joint positions for that moment.</p>'+['Racket-arm extension','Relative wrist height','Shoulder tilt'].map(t=>`<div class="placeholderrow">${t}<span>—</span></div>`).join('')}function loadFile(f,historyId=null){if(!f||busy)return;if(!f.type.startsWith('video/'))return status('Please choose a playable video file.');if(f.size>100*1024*1024)return status('This video exceeds 100 MB. Trim it and try again.');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);activeHistoryId=historyId;const clipURL=url;const shotAtImport=shot;let historySaved=Boolean(historyId);video.src=url;video.hidden=false;$('#empty').hidden=true;$('#analyze').disabled=true;resetResult();video.onloadedmetadata=()=>{if(!Number.isFinite(video.duration)||video.duration>30){status('Please use a video no longer than 30 seconds.');video.hidden=true;$('#empty').hidden=false;video.removeAttribute('src');video.load();return}$('#videoLabel').textContent=`${video.duration.toFixed(1)} seconds · ${historyId?'From history':'Imported'}`;status('Use Speed to slow the clip, then pause near contact and analyze.');$('#analyze').disabled=false;if(!historySaved){historySaved=true;saveHistoryClip(f,shotAtImport,video.duration).then(id=>{if(id&&url===clipURL)activeHistoryId=id}).catch(()=>{})}if(!$('#speed')){const label=document.createElement('label');label.className='speedlabel';label.innerHTML='Speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>';$('.videofooter').prepend(label);$('#speed').onchange=e=>video.playbackRate=Number(e.target.value)}video.playbackRate=Number($('#speed').value);};video.onerror=()=>{status('This video codec cannot be played. Convert to H.264 MP4 and try again.');$('#analyze').disabled=true;video.hidden=true;$('#empty').hidden=false}}video.onseeking=resetResult;video.onplay=resetResult;$('#hand').onchange=resetResult;
+video.onseeking = resetResult;
+video.onplay = resetResult;
+$("#hand").onchange = resetResult;
 
-const HISTORY_DB_NAME='shuttle-lab-practice-history',HISTORY_STORE='clips';
-function openHistoryDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(new Error('Browser storage unavailable'));const request=indexedDB.open(HISTORY_DB_NAME,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(HISTORY_STORE)){const store=db.createObjectStore(HISTORY_STORE,{keyPath:'id'});store.createIndex('createdAt','createdAt')}};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Could not open browser storage'))})}
-function historyId(){return crypto.randomUUID?crypto.randomUUID():'clip-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
-function historyText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-async function saveHistoryClip(blob,shotKey,duration){let db;try{db=await openHistoryDB();const id=historyId(),entry={id,shot:shotKey,title:data[shotKey]?.title||'Practice clip',duration:Number(duration)||0,createdAt:Date.now(),blob,analyses:[]};const tx=db.transaction(HISTORY_STORE,'readwrite');tx.objectStore(HISTORY_STORE).put(entry);await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Save canceled'))});activeHistoryId=id;status('Saved to My history. Pause near contact to analyze a frame.');if(!$('#history').hidden)renderHistory();return id}catch(error){status('Clip ready. This browser could not save it to My history.');return null}finally{db?.close()}}
-async function listHistory(){let db;try{db=await openHistoryDB();const tx=db.transaction(HISTORY_STORE,'readonly'),request=tx.objectStore(HISTORY_STORE).getAll();return await new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result.sort((a,b)=>b.createdAt-a.createdAt));request.onerror=()=>reject(request.error)})}finally{db?.close()}}
-async function getHistoryEntry(id){let db;try{db=await openHistoryDB();const tx=db.transaction(HISTORY_STORE,'readonly'),request=tx.objectStore(HISTORY_STORE).get(id);return await new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}finally{db?.close()}}
-async function saveHistoryAnalysis(id,analysis){if(!id)return;let db;try{db=await openHistoryDB();const tx=db.transaction(HISTORY_STORE,'readwrite'),store=tx.objectStore(HISTORY_STORE),request=store.get(id);request.onsuccess=()=>{const entry=request.result;if(entry){entry.analyses=entry.analyses||[];entry.analyses.push(analysis);store.put(entry)}};await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}catch{}finally{db?.close()}}
-async function renderHistory(){const summary=$('#historySummary'),empty=$('#historyEmpty'),list=$('#historyList');if(!summary||!empty||!list)return;try{const entries=await listHistory();summary.textContent=entries.length+' saved clip'+(entries.length===1?'':'s');empty.hidden=entries.length>0;list.innerHTML=entries.map(entry=>{const date=new Date(entry.createdAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}),count=(entry.analyses||[]).length;return '<article class="history-card"><div class="history-card-info"><span class="eyebrow">'+historyText(date)+'</span><h2>'+historyText(entry.title)+'</h2><p>'+Number(entry.duration).toFixed(1)+' seconds · '+historyText(entry.shot||'Practice')+(count?' · '+count+' review'+(count===1?'':'s'):' · Not analyzed yet')+'</p></div><div class="history-card-actions"><button class="primary" type="button" data-review-clip="'+historyText(entry.id)+'">Review clip</button><button class="textbutton" type="button" data-delete-clip="'+historyText(entry.id)+'">Delete</button></div></article>'}).join('');list.querySelectorAll('[data-review-clip]').forEach(button=>button.onclick=()=>reviewHistoryClip(button.dataset.reviewClip));list.querySelectorAll('[data-delete-clip]').forEach(button=>button.onclick=()=>deleteHistoryClip(button.dataset.deleteClip))}catch{summary.textContent='History storage is unavailable in this browser.';empty.hidden=false;empty.querySelector('h2').textContent='History is unavailable';empty.querySelector('p').textContent='You can still record or upload videos for analysis in this session.';list.innerHTML=''}}
-async function reviewHistoryClip(id){try{const entry=await getHistoryEntry(id);if(!entry){status('This saved clip is no longer available.');return}selectShot(entry.shot);view('analysis');loadFile(entry.blob,entry.id)}catch{status('Could not open this saved clip in this browser.')}}
-async function deleteHistoryClip(id){if(!confirm('Delete this saved clip from this browser? This cannot be undone.'))return;let db;try{db=await openHistoryDB();const tx=db.transaction(HISTORY_STORE,'readwrite');tx.objectStore(HISTORY_STORE).delete(id);await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});renderHistory()}catch{status('Could not delete this saved clip.')}finally{db?.close()}}
-async function getModel(){if(model)return model;status('Loading the pose model. First use requires internet access…');const {FilesetResolver,PoseLandmarker}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/vision_bundle.mjs');const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/wasm');model=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'IMAGE',numPoses:2,minPoseDetectionConfidence:.6,minPosePresenceConfidence:.6});return model}
-function angle(a,b,c){let u=[a.x-b.x,a.y-b.y],v=[c.x-b.x,c.y-b.y];return Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)))))*180/Math.PI}$('#analyze').onclick=async()=>{if(busy||video.readyState<2)return;busy=true;video.pause();$('#analyze').disabled=true;$('#replace').disabled=true;const frame=document.createElement('canvas');frame.width=video.videoWidth;frame.height=video.videoHeight;frame.getContext('2d').drawImage(video,0,0);const timestamp=video.currentTime,savedShot=shot,hand=$('#hand').value;try{const m=await getModel();status('Checking joint positions in this frame…');const result=m.detect(frame);if(result.landmarks.length!==1){resetResult();status(result.landmarks.length?'Multiple people detected. Choose a frame with one player.':'No clear person detected. Choose a frame showing your full body.');return}const p=result.landmarks[0],r=hand==='right',ids=r?[12,14,16]:[11,13,15],required=[...ids,11,12,23,24];if(required.some(i=>(p[i].visibility??0)<.65)){resetResult();status('A shoulder, elbow, wrist or hip is not clearly visible. Choose a clearer frame before analyzing.');return}const coords=p.map(t=>({...t,x:t.x*frame.width,y:t.y*frame.height}));const elbow=angle(...ids.map(i=>coords[i]));if(!Number.isFinite(elbow))throw Error('invalid pose');const wristAbove=p[ids[2]].y<p[ids[0]].y-.04;const shoulderTilt=Math.atan2(Math.abs(coords[11].y-coords[12].y),Math.abs(coords[11].x-coords[12].x))*180/Math.PI;const rect=canvas.getBoundingClientRect();canvas.width=rect.width*devicePixelRatio;canvas.height=rect.height*devicePixelRatio;ctx.clearRect(0,0,canvas.width,canvas.height);const scale=Math.min(canvas.width/frame.width,canvas.height/frame.height),ox=(canvas.width-frame.width*scale)/2,oy=(canvas.height-frame.height*scale)/2;const pt=i=>[ox+coords[i].x*scale,oy+coords[i].y*scale];ctx.strokeStyle='#d9f58c';ctx.lineWidth=3*devicePixelRatio;for(const [a,b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]]){if((p[a].visibility??0)<.65||(p[b].visibility??0)<.65)continue;ctx.beginPath();ctx.moveTo(...pt(a));ctx.lineTo(...pt(b));ctx.stroke()}for(const i of required){ctx.beginPath();ctx.arc(...pt(i),4*devicePixelRatio,0,7);ctx.fillStyle='#e5ffad';ctx.fill()}void saveHistoryAnalysis(activeHistoryId,{timestamp,shot:savedShot,elbow:Number(elbow.toFixed(1)),wristAbove,shoulderTilt:Number(shoulderTilt.toFixed(1)),analyzedAt:Date.now()});$('#results').innerHTML=`<div class="eyebrow">${timestamp.toFixed(2)}s · ${data[savedShot].title}</div><h3>Posture observations for this frame</h3><div class="placeholderrow">Racket-arm elbow angle<span>${elbow.toFixed(0)}°</span></div><p>${elbow<140?'Your racket arm appears bent. If this is contact, check whether you reached the position early enough to extend upward.':'Your racket arm appears extended. Review contact timing and keep the extension natural without locking your elbow.'}</p><div class="placeholderrow">Wrist relative to shoulder<span class="${wristAbove?'':'warning'}">${wristAbove?'Above shoulder':'Not clearly above'}</span></div><p>${wristAbove?'An overhead reach is visible. Review the racket and incoming shuttle to check whether contact is in front of you.':'If this is overhead contact, review whether the contact point is low. This cue does not apply during preparation or follow-through.'}</p><div class="placeholderrow">Shoulder-line tilt<span>${shoulderTilt.toFixed(0)}°</span></div><p>Shoulder tilt may reflect body rotation or camera angle. It does not determine correct technique by itself.</p><p class="warning">Review manually: grip, racket face, movement sequence, actual contact and landing point. These are 2D observations; 140° is a cue threshold, not a universal standard.</p>`;status(`Analyzed frame at ${timestamp.toFixed(2)} seconds. Move the playhead to review another frame.`);if(video.currentTime!==timestamp||shot!==savedShot||$('#hand').value!==hand){resetResult();status('The frame or shot settings changed. Please analyze again.')}}catch(e){resetResult();status('The model could not load or detect the pose. Check your connection and retry. You can still play the clip and use the technique guides.')}finally{busy=false;$('#analyze').disabled=false;$('#replace').disabled=false}};selectShot('clear');
-
-/* Local profile, collapsible navigation and first-visit walkthrough. */
-const sidebarToggle=$('#sidebarToggle');
-function setSidebarCollapsed(collapsed){
-  document.body.classList.toggle('sidebar-collapsed',collapsed);
-  sidebarToggle.setAttribute('aria-expanded',String(!collapsed));
-  sidebarToggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');
-  sidebarToggle.title=collapsed?'Expand sidebar':'Collapse sidebar';
-  sidebarToggle.textContent=collapsed?'›':'‹';
-  try{localStorage.setItem('shuttleSidebarCollapsed',String(collapsed))}catch{}
-}
-try{setSidebarCollapsed(localStorage.getItem('shuttleSidebarCollapsed')==='true')}catch{setSidebarCollapsed(false)}
-sidebarToggle.onclick=()=>setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
-
-const profileButton=$('#profileButton'),profilePopover=$('#profilePopover'),profileInput=$('#profileNameInput'),profileName=$('#profileName');
-function applyProfileName(value){
-  const clean=String(value||'').trim().slice(0,32)||'Badminton player';
-  profileName.textContent=clean;profileInput.value=clean;
-  $('#profileButton .profile-avatar').textContent=clean.slice(0,1).toUpperCase();
-  try{localStorage.setItem('shuttleLocalProfileName',clean)}catch{}
-}
-try{applyProfileName(localStorage.getItem('shuttleLocalProfileName')||'Badminton player')}catch{}
-profileButton.onclick=()=>{const opening=profilePopover.hidden;profilePopover.hidden=!opening;profileButton.setAttribute('aria-expanded',String(opening));if(opening)profileInput.focus()};
-$('#saveProfileName').onclick=()=>{applyProfileName(profileInput.value);profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')};
-$('#openHistory').onclick=()=>{profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');view('history')};
-$('#replayTour').onclick=()=>{profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');startTour()};
-document.addEventListener('click',event=>{if(!onboarding.hidden)return;if(!$('#profileMenu').contains(event.target)){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}});
-
-const tourSteps=[
-  {title:'Welcome to Shuttle Lab',text:'This quick tour shows you how to choose a shot, record or upload a clip, review a frame, and return to your practice history.',target:null},
-  {title:'1 · Choose a shot and add a clip',text:'Select Clear, Drop, or Smash. Then record a short clip with your camera or choose a video from your device. Keep your full body in view.',target:'#videoActions'},
-  {title:'2 · Pause and analyze',text:'Play the clip, pause near the contact moment, then choose “Analyze this frame”. MediaPipe estimates visible body landmarks and shows posture cues for that frame.',target:'#analysisControls'},
-  {title:'3 · Find a technique breakdown',text:'Choose a guide for quick cues, switch to Illustrated Guide for diagrams, or open Watch & Learn for YouTube demonstrations.',target:'#libraryNav'},
-  {title:'4 · Return to your history',text:'Open My history to see review counts, replay a clip or delete it. Clips stay in this browser on this device.',target:'#profilePopover'}
-];
-const onboarding=$('#onboarding'),tourShade=$('#tourShade'),shadeTop=$('#tourShadeTop'),shadeLeft=$('#tourShadeLeft'),shadeRight=$('#tourShadeRight'),shadeBottom=$('#tourShadeBottom');let tourIndex=0,activeTourTarget=null,tourShadeFrame=0;
-function updateTourShade(){
- if(onboarding.hidden)return;
- if(!activeTourTarget){tourShade.classList.remove('has-spotlight');[shadeTop,shadeLeft,shadeRight,shadeBottom].forEach(el=>el.style.cssText='');return}
- const box=activeTourTarget.getBoundingClientRect(),width=document.documentElement.clientWidth,height=document.documentElement.clientHeight,pad=10;
- const left=Math.max(0,Math.floor(box.left-pad)),top=Math.max(0,Math.floor(box.top-pad)),right=Math.min(width,Math.ceil(box.right+pad)),bottom=Math.min(height,Math.ceil(box.bottom+pad));
- if(right<=left||bottom<=top){activeTourTarget=null;updateTourShade();return}
- tourShade.classList.add('has-spotlight');
- shadeTop.style.cssText=`left:0;top:0;right:auto;bottom:auto;width:${width}px;height:${top}px`;
- shadeLeft.style.cssText=`left:0;top:${top}px;right:auto;bottom:auto;width:${left}px;height:${bottom-top}px`;
- shadeRight.style.cssText=`left:${right}px;top:${top}px;right:auto;bottom:auto;width:${width-right}px;height:${bottom-top}px`;
- shadeBottom.style.cssText=`left:0;top:${bottom}px;right:auto;bottom:auto;width:${width}px;height:${height-bottom}px`;
-}
-window.addEventListener('scroll',()=>{if(!onboarding.hidden){cancelAnimationFrame(tourShadeFrame);tourShadeFrame=requestAnimationFrame(updateTourShade)}},true);
-window.addEventListener('resize',()=>{if(!onboarding.hidden)updateTourShade()});
-function finishTour(){onboarding.hidden=true;activeTourTarget=null;tourShade.classList.remove('has-spotlight');[shadeTop,shadeLeft,shadeRight,shadeBottom].forEach(el=>el.style.cssText='');document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false');try{localStorage.setItem('shuttleTourComplete','true')}catch{}}
-function showTourStep(){
-  document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));
-  const step=tourSteps[tourIndex];
-  if(tourIndex<=2&&$('#analysis').hidden)view('analysis');
-  if(tourIndex===3&&$('#library').hidden)view('library');
-  if(tourIndex===4){profilePopover.hidden=false;profileButton.setAttribute('aria-expanded','true');window.scrollTo({top:0,behavior:'auto'})}
-  else if(tourIndex<4){profilePopover.hidden=true;profileButton.setAttribute('aria-expanded','false')}
-  const target=step.target?document.querySelector(step.target):null;activeTourTarget=target;
-  if(target){target.classList.add('tour-focus');if(tourIndex!==4)target.scrollIntoView({behavior:'auto',block:'start',inline:'nearest'})}
-  updateTourShade();
-  $('#tourTitle').textContent=step.title;$('#tourText').textContent=step.text;
-  $('#tourProgress').textContent='GETTING STARTED · '+(tourIndex+1)+' OF '+tourSteps.length;
-  $('#tourBack').hidden=tourIndex===0;$('#tourNext').textContent=tourIndex===tourSteps.length-1?'Done':'Next';
-}
-function startTour(){onboarding.hidden=false;tourIndex=0;showTourStep()}
-$('#tourNext').onclick=()=>tourIndex===tourSteps.length-1?finishTour():(tourIndex++,showTourStep());
-$('#tourBack').onclick=()=>{if(tourIndex>0){tourIndex--;showTourStep()}};
-$('#tourSkip').onclick=finishTour;
-onboarding.addEventListener('click',event=>{if(event.target===onboarding)finishTour()});
-try{if(localStorage.getItem('shuttleTourComplete')!=='true')setTimeout(startTour,450)}catch{setTimeout(startTour,450)}
+const { startRecording, stopRecording, cancelRecording } = setupRecorder(
+  state,
+  { $, video, status, resetResult, loadFile },
+);
+const {
+  renderHistory,
+  releaseCompare,
+  saveHistoryClip,
+  saveHistoryAnalysis,
+  degrees,
+} = setupHistory(state, { $, status, selectShot, view, loadFile, data });
+const { getModel, clearDrawing, stopScan } = setupPose(state, {
+  $,
+  status,
+  video,
+  canvas,
+  ctx,
+  data,
+  resetResult,
+  degrees,
+  saveHistoryAnalysis,
+});
+setupTour(state, { $, view });
+selectShot("clear");

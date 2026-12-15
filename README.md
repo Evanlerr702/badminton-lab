@@ -4,6 +4,14 @@
 
 Shuttle Lab helps badminton players review a practice clip and choose what to work on next. Explore 13 technique guides, watch demonstrations, or pause a recording to see a pose overlay and feedback on your racket arm.
 
+## Practice tools
+
+- Choose the front or rear camera before recording. A five-second countdown gives you time to move into position. Select three seconds or zero for a shorter start. Camera selection depends on hardware and browser support.
+- **Find peak reach** samples roughly ten frames per second using MediaPipe Full in VIDEO mode. It selects the highest clearly visible racket wrist above the shoulder and runs the frame analysis. Verify the suggestion manually. The peak may occur away from contact, particularly with multiple swings. Crop out other players first.
+- The Full model preloads after the clip opens. Manual review uses IMAGE mode. For a side view, select the direction the player faces on screen. The signed wrist offset uses projected torso length as its unit (positive means ahead). It does not locate the shuttle. Torso tilt is measured from vertical and knee bend from a straight leg. Hidden joints may have no reading.
+- **My history** lists frame times and measurements. **My progress** groups elbow angles by shot and local clip date, averaging all reviewed frames for that day. Angles describe posture, not improvement scores. Old records retain their original fields.
+- Choose two **Compare** boxes for side-by-side playback. Seek each clip independently before playing together. Export JSON for a portable copy of measurements and metadata only. Videos are excluded. Storage estimates cover this site. Clearing history requires confirmation and permanently removes local clips and reviews.
+
 ## Try a forehand clear
 
 1. Open **Video analysis**, select **Clear** and choose the hand holding your racket. **Drop** and **Smash** are also supported.
@@ -31,7 +39,7 @@ Use **Choose a guide** to jump to a technique, or filter by category. **Basic** 
 
 MediaPipe Pose Landmarker locates body landmarks in the selected frame. JavaScript uses the racket-hand selection to choose the shoulder, elbow and wrist, calculates the elbow angle, compares wrist height with shoulder height and measures shoulder-line tilt. Canvas draws the visible joints and connections over the video.
 
-The clear, drop and smash share the same posture checks. You select the stroke and contact frame yourself. The 140° elbow threshold is a prompt for closer review. Camera angle and perspective affect the measurements, and a single frame cannot establish swing timing, grip, racket-face angle, shuttle flight or landing accuracy. The other ten guides support manual review.
+The clear, drop and smash share posture measurements and have individual practice cues and drills. You select the stroke and contact frame yourself. The 140° elbow threshold is a prompt for closer review. Camera angle and perspective affect the measurements, and a single frame cannot establish swing timing, grip, racket-face angle, shuttle flight or landing accuracy. The other ten guides support manual review.
 
 ## Video and local history
 
@@ -53,11 +61,14 @@ Open [localhost on port 4173](http://127.0.0.1:4173/). No package installation o
 
 ## Project structure
 
+The entry module app.js coordinates shared state. data.js holds the common shot definitions and drills. recorder.js manages camera capture, pose.js manages both inference modes and the overlay, history.js handles IndexedDB and comparisons, and tour.js controls onboarding and profile preferences. The local server is unnecessary on GitHub Pages.
+
+
 | File | Responsibility |
 | --- | --- |
 | [index.html](index.html) | Analysis workspace, video controls, profile, tour and history layout |
 | [style.css](style.css) | Responsive layouts, guide illustrations and interface styling |
-| [app.js](app.js) | Recording, playback, pose detection, feedback, local storage and navigation |
+| [app.js](app.js) | Module setup, clip loading, playback and navigation |
 | [library.js](library.js) | Guide data, filters, view modes and tutorial links |
 | [server.cjs](server.cjs) | Local static file server |
 
