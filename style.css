@@ -176,3 +176,11 @@ body.sidebar-collapsed .sidebar-toggle{align-self:center}
 @media(max-width:650px){.guide-picker-row{align-items:stretch;flex-direction:column;gap:12px;padding:14px}.guide-select-label{align-items:stretch;flex-direction:column;gap:6px}#guidePicker{max-width:none;width:100%}.select-chevron{top:31px}}
 
 #profilePopover.tour-focus{position:absolute!important;z-index:1100!important;background:#fff!important}
+
+/* Keep instructions readable alongside the recording controls. */
+.heading p{max-width:62ch;line-height:1.55;color:#536958}
+.heading>div,.analysisbar,.libraryshortcut>div{min-width:0}
+.libraryshortcut>div{flex:1 1 210px}
+#status,.videoPanel .smallprint,#empty small,.mode-hint{font-size:14px;line-height:1.5;color:#526551}
+#stage:has(#empty:not([hidden])){height:auto;min-height:320px;padding-bottom:32px}
+@media(max-width:600px){.heading,.steps,.videofooter,.analysisbar{flex-wrap:wrap;gap:12px}.libraryshortcut button{width:100%}.heading p{font-size:15px}}

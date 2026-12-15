@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
       res.end('Unable to read asset');
       return;
     }
-    res.writeHead(200, { 'Content-Type': asset[1] });
+    res.writeHead(200, { 'Content-Type': asset[1], 'Cache-Control': 'no-store' });
     res.end(contents);
   });
 });

@@ -318,11 +318,13 @@ const initialGuideCards=[...guides.querySelectorAll('.guide')];
 initialGuideCards.forEach((card,i)=>{if(!card.id)card.id='guide-overhead-'+(i+1)});
 const picker=document.createElement('div');picker.className='guide-picker-row';
 picker.innerHTML='<div class="guide-picker-copy"><b>Find a guide quickly</b><span>Select a technique to jump straight to its guide.</span></div><label class="guide-select-label" for="guidePicker"><span>Choose a guide</span><select id="guidePicker"><option value="">Show all 13 guides</option></select><span class="select-chevron" aria-hidden="true">⌄</span></label>';
+const guideTotal=guides.querySelectorAll('.guide').length;
+picker.querySelector('option').textContent='Show all '+guideTotal+' guides';
 const guidePicker=picker.querySelector('#guidePicker');
 const optionGroups=[...new Set(initialGuideCards.map(card=>card.dataset.group))];
 optionGroups.forEach(group=>{const optgroup=document.createElement('optgroup');optgroup.label=group;initialGuideCards.filter(card=>card.dataset.group===group).forEach(card=>{const option=document.createElement('option');option.value=card.id;option.textContent=card.querySelector('h2')?.textContent.trim()||'Technique guide';optgroup.append(option)});guidePicker.append(optgroup)});
 guides.before(picker);
-const toolbar=document.createElement('div');toolbar.className='guidefilters';toolbar.setAttribute('aria-label','Filter technique categories');toolbar.innerHTML=['All techniques','Net play','Footwork','Rear court','Midcourt & serving'].map((g,i)=>'<button type="button" class="filter '+(i===0?'selected':'')+'" aria-pressed="'+(i===0)+'" data-group="'+g+'">'+g+'</button>').join('')+'<span id="guideCount" aria-live="polite">13 guides</span>';guides.before(toolbar);
+const toolbar=document.createElement('div');toolbar.className='guidefilters';toolbar.setAttribute('aria-label','Filter technique categories');toolbar.innerHTML=['All techniques','Net play','Footwork','Rear court','Midcourt & serving'].map((g,i)=>'<button type="button" class="filter '+(i===0?'selected':'')+'" aria-pressed="'+(i===0)+'" data-group="'+g+'">'+g+'</button>').join('')+'<span id="guideCount" aria-live="polite">'+guideTotal+' guides</span>';guides.before(toolbar);
 let selectedGroup='All techniques',selectedGuide='';
 function updateGuideList(){
  let count=0;
@@ -342,7 +344,7 @@ guidePicker.onchange=()=>{
  if(selectedGuide){const card=document.getElementById(selectedGuide);requestAnimationFrame(()=>card?.scrollIntoView({behavior:'smooth',block:'start'}))}
  else filter('All techniques');
 };
-const shortcut=document.createElement('div');shortcut.className='libraryshortcut';shortcut.innerHTML='<div><b>Beyond overhead shots</b><p>Explore net play, sliced drops, split steps and six-point footwork.</p></div><button class="subtle">Browse all 13 guides ↗</button>';document.querySelector('.choose').after(shortcut);shortcut.querySelector('button').onclick=()=>{document.querySelector('[data-view="library"]').click();filter('All techniques')};
+const shortcut=document.createElement('div');shortcut.className='libraryshortcut';shortcut.innerHTML='<div><b>Beyond overhead shots</b><p>Explore net play and footwork with illustrated steps and video recommendations.</p></div><button class="subtle">Browse all '+guideTotal+' guides</button>';document.querySelector('.choose').after(shortcut);shortcut.querySelector('button').onclick=()=>{document.querySelector('[data-view="library"]').click();filter('All techniques')};
 document.querySelector('#more').addEventListener('click',()=>filter('All techniques'),true);
 const note=document.querySelector('#library>.smallprint');note.innerHTML='Additional techniques include instructions and manual video-review cues. Automated posture observations are available only for the three overhead shots.<br>References: <a href="https://shuttletime.ca/about/our-vineyard/" target="_blank" rel="noopener">Badminton Canada · Shuttle Time lessons</a> · <a href="https://www.badmintonbible.com/tactics/singles/deception/rearcourt" target="_blank" rel="noopener">Badminton Bible · rearcourt slicing and deception</a>. Practice counts are starting suggestions; adjust them to your ability and comfort.';
 
@@ -351,7 +353,7 @@ const modeToolbar=document.createElement('div');
 modeToolbar.className='learning-modes';
 modeToolbar.setAttribute('role','group');
 modeToolbar.setAttribute('aria-label','Choose a guide view');
-modeToolbar.innerHTML='<span class="mode-label">Guide format</span><button type="button" class="mode-button selected" data-mode="basic" aria-pressed="true">Basic <small>Quick cues</small></button><button type="button" class="mode-button" data-mode="illustrated" aria-pressed="false">Illustrated Guide <small>Steps + diagrams</small></button><span class="mode-hint" aria-live="polite">A quick overview for practice.</span>';
+modeToolbar.innerHTML='<span class="mode-label">Guide format</span><button type="button" class="mode-button selected" data-mode="basic" aria-pressed="true">Basic <small>Quick cues</small></button><button type="button" class="mode-button" data-mode="illustrated" aria-pressed="false">Illustrated Guide <small>Steps + diagrams</small></button><span class="mode-hint" aria-live="polite">Choose a guide to see its cues and related videos.</span>';
 toolbar.before(modeToolbar);
 const guideCards=[...guides.querySelectorAll('.guide')];
 function guideEscape(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -406,7 +408,7 @@ for(const card of guideCards){
 function setGuideMode(mode){
   const detailed=mode==='illustrated';
   modeToolbar.querySelectorAll('.mode-button').forEach(button=>{const active=button.dataset.mode===mode;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
-  modeToolbar.querySelector('.mode-hint').textContent=detailed?'Illustrations are practice cues, not exact form measurements.':'A quick overview for practice.';
+  modeToolbar.querySelector('.mode-hint').textContent=detailed?'Illustrations are practice cues, not exact form measurements.':'Choose a guide to see its cues and related videos.';
   guideCards.forEach(card=>{const basic=card.querySelector('.guidebasic'),detail=card.querySelector('.illustrated-steps'),practice=card.querySelector('.practice');if(basic)basic.hidden=detailed;if(detail)detail.hidden=!detailed;if(practice)practice.hidden=!detailed;});
   try{localStorage.setItem('shuttleGuideMode',mode);}catch{}
 }
