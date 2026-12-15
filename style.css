@@ -2120,3 +2120,44 @@ summary,
 #countdown[hidden] {
   display: none;
 }
+
+/* Rally artwork and shot paths */
+.heading {
+  position: relative;
+  margin: 20px 0 24px;
+  padding: 22px 32% 22px 26px;
+  border-radius: 22px;
+  background: linear-gradient(110deg,#e1f8ec 35%,#dcf8a6);
+  min-height: 156px;
+}
+#library .heading {background:linear-gradient(110deg,#e6f5ff,#c5e7ff)}
+#history .heading {background:linear-gradient(110deg,#fff1db,#ffd5bd)}
+.heading .eyebrow {color:#306259}
+.heading h1 {color:#103d36;margin:6px 0}
+.heading h1 span {color:#ed683b}
+.rally {position:absolute;right:1%;width:30%;height:96%;top:2%;pointer-events:none}
+.heading #help {margin-top:10px;border:0;background:#ffffffbc;color:#16493a;padding:6px 12px;border-radius:20px;font-weight:600}
+.heading #help:hover {background:white;text-decoration:underline}
+.navicon svg,.uploadicon svg {display:block;margin:auto}
+.uploadicon {padding:14px;background:#d9f797;color:#193f30}
+.uploadicon svg {width:26px;height:26px}
+.nav.active {background:#dbf6a7;color:#163e34}
+.panel {border-radius:18px;box-shadow:0 5px 18px #15383106}
+.shot {--ink:#146345;--wash:#dff6de;background:var(--wash);border:2px solid transparent;border-radius:14px;transition:transform .18s}
+.shot[data-shot="drop"] {--ink:#275d9c;--wash:#e3f1ff}
+.shot[data-shot="smash"] {--ink:#a53921;--wash:#ffe7d9}
+.shot.selected {background:var(--wash);border-color:var(--ink);box-shadow:none}
+.shot > span svg {display:block;width:min(100%,90px);color:var(--ink)}
+.shot b {color:var(--ink)}
+.shot small,.steps {color:#51665e}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .shot:hover {transform:translateY(-3px)}
+}
+@media(max-width:700px) {
+  .heading {padding:18px;min-height:0;margin:14px 0 20px}
+  .heading h1 {max-width:66%;font-size:22px;margin:9px 0 14px}
+  .heading .eyebrow {font-size:9px;letter-spacing:1px}
+  .rally {width:33%;height:auto;top:22px}
+  .shot {padding:10px 7px}
+}
+@media(max-width:700px){.heading h1{min-height:clamp(46px,16vw,106px);display:block}.heading .eyebrow{max-width:70%}}
