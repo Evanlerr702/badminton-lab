@@ -2161,3 +2161,6 @@ summary,
   .shot {padding:10px 7px}
 }
 @media(max-width:700px){.heading h1{min-height:clamp(46px,16vw,106px);display:block}.heading .eyebrow{max-width:70%}}
+
+
+.site-copyright{justify-content:center;border-top:1px solid #e2e7df;padding:16px 0;margin:34px 0 18px;font-size:12px;letter-spacing:.2px;text-align:center;color:#89948c}.site-copyright p{margin:0}
