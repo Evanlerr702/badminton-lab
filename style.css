@@ -2182,3 +2182,26 @@ summary,
 .legal-updated{border-top:1px solid #e7ebe4;padding-top:16px;margin-top:32px}
 .legal-footer{margin-top:24px;font-size:13px}
 @media(max-width:600px){.legal-shell{padding:24px 16px 40px}.legal-header{padding:36px 0 20px}.legal-content{border-radius:14px}.legal-links{gap:12px}}
+
+/* Full logo on the navigation bar, shuttlecock detail on the compact rail. */
+#sidebar .brand { padding-inline: 0; min-width: 0; }
+#sidebar .brand img { display: block; width: 100%; height: auto; }
+@media (min-width: 801px) {
+  body.sidebar-collapsed #sidebar .brand {
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    margin-bottom: 40px;
+    height: 42px;
+    flex: none;
+  }
+  body.sidebar-collapsed #sidebar .brand img {
+    width: 395px;
+    max-width: none;
+    transform: translate(-313px,-3px);
+  }
+}
+@media (max-width: 800px) {
+  #sidebar { flex-wrap: wrap; }
+  #sidebar .brand { width: 168px; flex: 0 0 168px; }
+}
